@@ -1,0 +1,71 @@
+// Grid body styles
+.simple-grid__body {
+  flex: 1;
+  overflow: auto;
+  position: relative;
+  @include custom-scrollbar;
+}
+
+.simple-grid__rows {
+  position: relative;
+  min-width: 100%;
+}
+
+.simple-grid__row {
+  display: flex;
+  align-items: stretch;
+  min-height: $grid-row-height;
+  
+  &:hover {
+    .simple-grid__cell:not(.simple-grid__cell--selected) {
+      @include hover-styles;
+    }
+  }
+}
+
+// Virtualized grid styles
+.simple-grid--virtualized {
+  .simple-grid__body {
+    overflow: hidden;
+  }
+  
+  .simple-grid__viewport {
+    height: 100%;
+    overflow: auto;
+    @include custom-scrollbar;
+  }
+  
+  .simple-grid__virtual-container {
+    position: relative;
+  }
+  
+  .simple-grid__virtual-row {
+    position: absolute;
+    left: 0;
+    width: 100%;
+    display: flex;
+    align-items: stretch;
+  }
+}
+
+// Responsive grid adjustments
+@include mobile {
+  .simple-grid {
+    font-size: 12px;
+    
+    .simple-grid__cell,
+    .simple-grid__header-cell {
+      padding: 6px 8px;
+    }
+    
+    .simple-grid__row {
+      min-height: 28px;
+    }
+  }
+}
+
+@include tablet {
+  .simple-grid {
+    font-size: 13px;
+  }
+}

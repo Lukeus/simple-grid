@@ -1,0 +1,64 @@
+// Selection styles
+.simple-grid__selection {
+  position: absolute;
+  pointer-events: none;
+  border: $grid-selected-border-width solid $grid-selected-border;
+  background-color: transparent;
+  z-index: $grid-z-selection;
+  box-sizing: border-box;
+  
+  // Selection handles
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    width: 6px;
+    height: 6px;
+    background-color: $grid-selected-border;
+    border: 1px solid white;
+    box-sizing: border-box;
+  }
+  
+  // Top-left handle
+  &::before {
+    top: -3px;
+    left: -3px;
+  }
+  
+  // Bottom-right handle
+  &::after {
+    bottom: -3px;
+    right: -3px;
+  }
+}
+
+// Fill handle for Excel-like behavior
+.simple-grid__fill-handle {
+  position: absolute;
+  bottom: -3px;
+  right: -3px;
+  width: 6px;
+  height: 6px;
+  background-color: $grid-selected-border;
+  border: 1px solid white;
+  cursor: crosshair;
+  z-index: $grid-z-selection + 1;
+  
+  &:hover {
+    transform: scale(1.2);
+  }
+}
+
+// Multi-selection support
+.simple-grid__selection--multiple {
+  opacity: 0.7;
+}
+
+// Selection range preview
+.simple-grid__selection-preview {
+  position: absolute;
+  pointer-events: none;
+  border: 1px dashed $grid-selected-border;
+  background-color: rgba($grid-selected-border, 0.1);
+  z-index: $grid-z-selection - 1;
+}

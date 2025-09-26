@@ -1,0 +1,109 @@
+// Cell editor styles
+.simple-grid__cell-editor {
+  width: 100%;
+  height: 100%;
+  border: none;
+  background: transparent;
+  outline: none;
+  padding: $grid-cell-padding;
+  margin: 0;
+  font-size: inherit;
+  font-family: inherit;
+  color: inherit;
+  resize: none;
+  box-sizing: border-box;
+  
+  &:focus {
+    @include focus-styles;
+  }
+}
+
+// Text editor
+.simple-grid__cell-editor--text {
+  // Inherits base styles
+}
+
+// Number editor
+.simple-grid__cell-editor--number {
+  text-align: right;
+}
+
+// Date editor
+.simple-grid__cell-editor--date {
+  font-variant-numeric: tabular-nums;
+}
+
+// Boolean editor (dropdown/select)
+.simple-grid__cell-editor--boolean {
+  cursor: pointer;
+  
+  option {
+    padding: 4px;
+  }
+}
+
+// Formula editor
+.simple-grid__cell-editor--formula {
+  font-family: 'Monaco', 'Menlo', 'Consolas', monospace;
+  font-size: 12px;
+  
+  &:focus {
+    background-color: rgba($grid-selected-border, 0.05);
+  }
+}
+
+// Multi-line editor (textarea)
+.simple-grid__cell-editor--multiline {
+  resize: vertical;
+  min-height: $grid-row-height;
+  max-height: 200px;
+  overflow-y: auto;
+  word-wrap: break-word;
+  white-space: pre-wrap;
+}
+
+// Custom dropdown editor
+.simple-grid__cell-editor-dropdown {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  background-color: $grid-background;
+  border: $grid-border-width solid $grid-border-color;
+  border-top: none;
+  max-height: 200px;
+  overflow-y: auto;
+  z-index: $grid-z-editor + 1;
+  box-shadow: $grid-box-shadow;
+  @include custom-scrollbar;
+}
+
+.simple-grid__cell-editor-option {
+  padding: 8px 12px;
+  cursor: pointer;
+  border-bottom: 1px solid rgba($grid-border-color, 0.5);
+  
+  &:hover {
+    background-color: $grid-hover-background;
+  }
+  
+  &:last-child {
+    border-bottom: none;
+  }
+  
+  &--selected {
+    background-color: $grid-selected-background;
+    color: $grid-selected-border;
+  }
+}
+
+// Error states for editors
+.simple-grid__cell-editor--error {
+  @include error-styles;
+}
+
+// Readonly state for editors
+.simple-grid__cell-editor--readonly {
+  @include readonly-styles;
+  pointer-events: none;
+}

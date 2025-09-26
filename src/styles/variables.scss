@@ -1,0 +1,43 @@
+// Grid colors
+$grid-background: #ffffff !default;
+$grid-header-background: #f5f5f5 !default;
+$grid-border-color: #d0d7de !default;
+$grid-selected-background: #0969da20 !default;
+$grid-selected-border: #0969da !default;
+$grid-hover-background: #f6f8fa !default;
+$grid-text-color: #24292f !default;
+$grid-header-text-color: #24292f !default;
+$grid-error-color: #d1242f !default;
+$grid-readonly-background: #f6f8fa !default;
+
+// Spacing
+$grid-cell-padding: 8px 12px !default;
+$grid-header-padding: 8px 12px !default;
+$grid-border-width: 1px !default;
+$grid-selected-border-width: 2px !default;
+
+// Typography
+$grid-font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !default;
+$grid-font-size: 14px !default;
+$grid-font-weight: 400 !default;
+$grid-header-font-weight: 600 !default;
+
+// Layout
+$grid-row-height: 32px !default;
+$grid-header-height: 40px !default;
+$grid-min-column-width: 50px !default;
+$grid-resize-handle-width: 4px !default;
+
+// Transitions
+$grid-transition-duration: 0.15s !default;
+$grid-transition-timing: ease-out !default;
+
+// Z-index layers
+$grid-z-header: 10 !default;
+$grid-z-selection: 20 !default;
+$grid-z-editor: 30 !default;
+$grid-z-resize: 40 !default;
+
+// Shadows
+$grid-box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1) !default;
+$grid-focus-shadow: 0 0 0 2px rgba(9, 105, 218, 0.3) !default;

@@ -1,0 +1,119 @@
+// Cell base mixin
+@mixin cell-base {
+  display: flex;
+  align-items: center;
+  padding: $grid-cell-padding;
+  border: $grid-border-width solid $grid-border-color;
+  background-color: $grid-background;
+  color: $grid-text-color;
+  font-size: $grid-font-size;
+  font-family: $grid-font-family;
+  line-height: 1.4;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: background-color $grid-transition-duration $grid-transition-timing,
+              border-color $grid-transition-duration $grid-transition-timing;
+}
+
+// Focus styles mixin
+@mixin focus-styles {
+  outline: none;
+  box-shadow: $grid-focus-shadow;
+  border-color: $grid-selected-border;
+}
+
+// Hover styles mixin
+@mixin hover-styles {
+  background-color: $grid-hover-background;
+}
+
+// Selected styles mixin
+@mixin selected-styles {
+  background-color: $grid-selected-background;
+  border-color: $grid-selected-border;
+  z-index: $grid-z-selection;
+}
+
+// Error styles mixin
+@mixin error-styles {
+  border-color: $grid-error-color;
+  background-color: rgba($grid-error-color, 0.1);
+}
+
+// Readonly styles mixin
+@mixin readonly-styles {
+  background-color: $grid-readonly-background;
+  color: rgba($grid-text-color, 0.7);
+  cursor: not-allowed;
+}
+
+// Truncate text mixin
+@mixin truncate-text {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+// Resize handle mixin
+@mixin resize-handle {
+  position: absolute;
+  top: 0;
+  right: -($grid-resize-handle-width / 2);
+  width: $grid-resize-handle-width;
+  height: 100%;
+  cursor: col-resize;
+  z-index: $grid-z-resize;
+  
+  &:hover {
+    background-color: $grid-selected-border;
+  }
+  
+  &:active {
+    background-color: darken($grid-selected-border, 10%);
+  }
+}
+
+// Scrollbar styling mixin
+@mixin custom-scrollbar {
+  &::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  
+  &::-webkit-scrollbar-track {
+    background: $grid-background;
+  }
+  
+  &::-webkit-scrollbar-thumb {
+    background: rgba($grid-border-color, 0.5);
+    border-radius: 4px;
+    
+    &:hover {
+      background: rgba($grid-border-color, 0.7);
+    }
+  }
+  
+  &::-webkit-scrollbar-corner {
+    background: $grid-background;
+  }
+}
+
+// Responsive breakpoints
+@mixin mobile {
+  @media (max-width: 768px) {
+    @content;
+  }
+}
+
+@mixin tablet {
+  @media (min-width: 769px) and (max-width: 1024px) {
+    @content;
+  }
+}
+
+@mixin desktop {
+  @media (min-width: 1025px) {
+    @content;
+  }
+}

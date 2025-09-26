@@ -1,0 +1,37 @@
+@import 'variables';
+@import 'mixins';
+@import 'grid';
+@import 'header';
+@import 'cell';
+@import 'selection';
+@import 'editor';
+@import 'themes';
+
+// Base grid styles
+.simple-grid {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  background-color: $grid-background;
+  border: $grid-border-width solid $grid-border-color;
+  font-family: $grid-font-family;
+  font-size: $grid-font-size;
+  font-weight: $grid-font-weight;
+  color: $grid-text-color;
+  box-sizing: border-box;
+  overflow: hidden;
+
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  &__container {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    width: 100%;
+    overflow: hidden;
+  }
+}

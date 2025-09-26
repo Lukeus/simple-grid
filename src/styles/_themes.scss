@@ -1,0 +1,186 @@
+// Theme variations
+
+// Dark theme
+.simple-grid--theme-dark {
+  --grid-background: #0d1117;
+  --grid-header-background: #161b22;
+  --grid-border-color: #30363d;
+  --grid-selected-background: #1f6feb20;
+  --grid-selected-border: #1f6feb;
+  --grid-hover-background: #21262d;
+  --grid-text-color: #f0f6fc;
+  --grid-header-text-color: #f0f6fc;
+  --grid-error-color: #f85149;
+  --grid-readonly-background: #21262d;
+  
+  background-color: var(--grid-background);
+  color: var(--grid-text-color);
+  border-color: var(--grid-border-color);
+  
+  .simple-grid__header {
+    background-color: var(--grid-header-background);
+    border-color: var(--grid-border-color);
+  }
+  
+  .simple-grid__header-cell,
+  .simple-grid__cell {
+    border-color: var(--grid-border-color);
+    background-color: var(--grid-background);
+    color: var(--grid-text-color);
+    
+    &--selected {
+      background-color: var(--grid-selected-background);
+      border-color: var(--grid-selected-border);
+    }
+    
+    &--readonly {
+      background-color: var(--grid-readonly-background);
+    }
+    
+    &--error {
+      border-color: var(--grid-error-color);
+      background-color: rgba(248, 81, 73, 0.1);
+    }
+    
+    &:hover {
+      background-color: var(--grid-hover-background);
+    }
+  }
+}
+
+// Minimal theme
+.simple-grid--theme-minimal {
+  --grid-background: #ffffff;
+  --grid-header-background: #ffffff;
+  --grid-border-color: #e1e4e8;
+  --grid-selected-background: #f1f8ff;
+  --grid-selected-border: #0366d6;
+  --grid-hover-background: #f6f8fa;
+  
+  border: none;
+  
+  .simple-grid__header {
+    border-bottom: 2px solid var(--grid-border-color);
+  }
+  
+  .simple-grid__header-cell,
+  .simple-grid__cell {
+    border-right: none;
+    border-bottom: 1px solid var(--grid-border-color);
+    
+    &:not(:last-child) {
+      border-right: 1px solid var(--grid-border-color);
+    }
+  }
+}
+
+// Compact theme
+.simple-grid--theme-compact {
+  font-size: 12px;
+  
+  .simple-grid__header-cell,
+  .simple-grid__cell {
+    padding: 4px 8px;
+  }
+  
+  .simple-grid__row {
+    min-height: 24px;
+  }
+  
+  .simple-grid__header-row {
+    min-height: 28px;
+  }
+}
+
+// Spacious theme
+.simple-grid--theme-spacious {
+  font-size: 16px;
+  
+  .simple-grid__header-cell,
+  .simple-grid__cell {
+    padding: 12px 16px;
+  }
+  
+  .simple-grid__row {
+    min-height: 48px;
+  }
+  
+  .simple-grid__header-row {
+    min-height: 56px;
+  }
+}
+
+// Borderless theme
+.simple-grid--theme-borderless {
+  .simple-grid__header-cell,
+  .simple-grid__cell {
+    border: none;
+    
+    &--selected {
+      border: 2px solid var(--grid-selected-border, $grid-selected-border);
+    }
+  }
+  
+  .simple-grid__header {
+    border-bottom: 1px solid var(--grid-border-color, $grid-border-color);
+  }
+}
+
+// Excel-like theme
+.simple-grid--theme-excel {
+  --grid-background: #ffffff;
+  --grid-header-background: #f2f2f2;
+  --grid-border-color: #d4d4d4;
+  --grid-selected-background: #316ac520;
+  --grid-selected-border: #316ac5;
+  
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  border: 2px solid var(--grid-border-color);
+  
+  .simple-grid__header-cell {
+    font-weight: 400;
+    background-color: var(--grid-header-background);
+    border: 1px solid var(--grid-border-color);
+    
+    &:hover {
+      background-color: #e6e6e6;
+    }
+  }
+  
+  .simple-grid__cell {
+    border: 1px solid var(--grid-border-color);
+    
+    &--selected {
+      border: 2px solid var(--grid-selected-border);
+      background-color: var(--grid-selected-background);
+    }
+  }
+}
+
+// High contrast theme
+.simple-grid--theme-high-contrast {
+  --grid-background: #ffffff;
+  --grid-header-background: #000000;
+  --grid-border-color: #000000;
+  --grid-selected-background: #ffff00;
+  --grid-selected-border: #000000;
+  --grid-text-color: #000000;
+  --grid-header-text-color: #ffffff;
+  
+  border: 3px solid var(--grid-border-color);
+  
+  .simple-grid__header-cell,
+  .simple-grid__cell {
+    border: 2px solid var(--grid-border-color);
+    
+    &--selected {
+      background-color: var(--grid-selected-background);
+      border: 3px solid var(--grid-selected-border);
+    }
+  }
+  
+  .simple-grid__header-cell {
+    background-color: var(--grid-header-background);
+    color: var(--grid-header-text-color);
+  }
+}
