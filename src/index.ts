@@ -1,6 +1,7 @@
 // Main entry point for Simple Grid
 export { Grid } from './components/Grid';
 export { GridProvider, useGrid } from './components/GridProvider';
+export { GridCell } from './components/GridCell';
 
 // Export types
 export type {
@@ -8,7 +9,7 @@ export type {
   GridData,
   GridColumn,
   GridRow,
-  GridCell,
+  GridCell as GridCellType,
   GridSelection,
   GridConfig,
   GridTheme,
@@ -29,6 +30,7 @@ export {
   useGridSelection,
   useGridKeyboard,
   useGridResize,
+  useExcelNavigation,
 } from './hooks';
 
 // Export styles

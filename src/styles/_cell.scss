@@ -7,42 +7,42 @@
   border-top: none;
   border-left: none;
   cursor: cell;
-  
+
   &:first-child {
     border-left: none;
   }
-  
+
   &:last-child {
     border-right: none;
   }
-  
+
   // Selected state
   &--selected {
     @include selected-styles;
   }
-  
+
   // Editing state
   &--editing {
     padding: 0;
     overflow: visible;
     z-index: $grid-z-editor;
   }
-  
+
   // Readonly state
   &--readonly {
     @include readonly-styles;
   }
-  
+
   // Error state
   &--error {
     @include error-styles;
   }
-  
+
   // Hover state (only when not selected)
   &:not(&--selected):hover {
     @include hover-styles;
   }
-  
+
   // Focus state
   &:focus,
   &:focus-within {
@@ -100,7 +100,7 @@
   color: $grid-selected-border;
   text-decoration: none;
   cursor: pointer;
-  
+
   &:hover {
     text-decoration: underline;
   }

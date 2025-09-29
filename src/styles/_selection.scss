@@ -6,7 +6,7 @@
   background-color: transparent;
   z-index: $grid-z-selection;
   box-sizing: border-box;
-  
+
   // Selection handles
   &::before,
   &::after {
@@ -18,13 +18,13 @@
     border: 1px solid white;
     box-sizing: border-box;
   }
-  
+
   // Top-left handle
   &::before {
     top: -3px;
     left: -3px;
   }
-  
+
   // Bottom-right handle
   &::after {
     bottom: -3px;
@@ -43,7 +43,7 @@
   border: 1px solid white;
   cursor: crosshair;
   z-index: $grid-z-selection + 1;
-  
+
   &:hover {
     transform: scale(1.2);
   }
@@ -61,4 +61,42 @@
   border: 1px dashed $grid-selected-border;
   background-color: rgba($grid-selected-border, 0.1);
   z-index: $grid-z-selection - 1;
+}
+
+// Copied selection animation
+@keyframes simple-grid-copied-pulse {
+  0%,
+  100% {
+    opacity: 1;
+    border-color: #28a745;
+  }
+  50% {
+    opacity: 0.5;
+    border-color: #20c997;
+  }
+}
+
+// Copied selection overlay
+.simple-grid__selection-overlay--copied {
+  border: 2px dashed #28a745 !important;
+  background-color: transparent !important;
+  animation: simple-grid-copied-pulse 1s ease-in-out infinite;
+  z-index: 0;
+}
+
+// Clipboard message animation
+@keyframes simple-grid-fade-in-out {
+  0% {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  10%,
+  90% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
 }

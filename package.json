@@ -18,13 +18,19 @@
     "test": "vitest",
     "test:ui": "vitest --ui",
     "test:coverage": "vitest --coverage",
+    "test:e2e": "playwright test",
+    "test:e2e:ui": "playwright test --ui",
+    "test:e2e:headed": "playwright test --headed",
+    "test:e2e:debug": "playwright test --debug",
+    "test:e2e:report": "playwright show-report",
+    "test:all": "npm run test && npm run test:e2e",
     "lint": "eslint src --ext ts,tsx --report-unused-disable-directives --max-warnings 0",
     "lint:fix": "eslint src --ext ts,tsx --fix",
     "format": "prettier --write \"src/**/*.{ts,tsx,css,scss,json}\"",
     "format:check": "prettier --check \"src/**/*.{ts,tsx,css,scss,json}\"",
     "typecheck": "tsc --noEmit",
     "prepare": "husky install",
-    "prepublishOnly": "npm run build"
+    "prepublishOnly": "npm run build && npm run test:all && npm run lint"
   },
   "keywords": [
     "grid",
@@ -39,6 +45,7 @@
   "author": "Luke Adams",
   "license": "MIT",
   "devDependencies": {
+    "@playwright/test": "^1.55.1",
     "@types/node": "^20.0.0",
     "@types/react": "^18.0.0",
     "@types/react-dom": "^18.0.0",

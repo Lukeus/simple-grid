@@ -1,0 +1,1896 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simple Grid - React Demo</title>
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        h1 {
+            color: #24292f;
+            margin-bottom: 20px;
+        }
+        
+        .grid-container {
+            border: 1px solid #d0d7de;
+            border-radius: 6px;
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+        
+        /* Simple grid styles for demo */
+        .simple-grid {
+            --col-name-width: 200px;
+            --col-age-width: 100px;
+            --col-email-width: 250px;
+            --col-department-width: 150px;
+            --col-salary-width: 120px;
+            --col-active-width: 80px;
+            --col-phone-width: 140px;
+            --col-address-width: 200px;
+            --col-country-width: 120px;
+            --col-notes-width: 250px;
+            
+            width: 100%;
+            height: 400px;
+            border: 1px solid #d0d7de;
+            font-family: inherit;
+            background: white;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+        
+        .simple-grid__container {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+        
+        .simple-grid__header {
+            background: #f5f5f5;
+            border-bottom: 1px solid #d0d7de;
+            flex-shrink: 0;
+            overflow-x: auto;
+            overflow-y: hidden;
+            scrollbar-width: none; /* Firefox */
+            -ms-overflow-style: none; /* IE and Edge */
+        }
+        
+        .simple-grid__header::-webkit-scrollbar {
+            display: none; /* Chrome, Safari, Opera */
+        }
+        
+        .simple-grid__header-row {
+            display: grid;
+            grid-template-columns: var(--col-name-width) var(--col-age-width) var(--col-email-width) var(--col-department-width) var(--col-salary-width) var(--col-active-width) var(--col-phone-width) var(--col-address-width) var(--col-country-width) var(--col-notes-width);
+            min-width: calc(var(--col-name-width) + var(--col-age-width) + var(--col-email-width) + var(--col-department-width) + var(--col-salary-width) + var(--col-active-width) + var(--col-phone-width) + var(--col-address-width) + var(--col-country-width) + var(--col-notes-width));
+        }
+        
+        .simple-grid__header-cell {
+            padding: 8px 12px;
+            border-right: 1px solid #d0d7de;
+            font-weight: 600;
+            background: #f5f5f5;
+            min-height: 40px;
+            display: flex;
+            align-items: center;
+            box-sizing: border-box;
+        }
+        
+        .simple-grid__header-cell:last-child {
+            border-right: none;
+        }
+        
+        .simple-grid__header-content {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+        }
+        
+        .simple-grid__header-title {
+            font-weight: 600;
+            flex: 1;
+        }
+        
+        .simple-grid__header-controls {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            margin-left: 8px;
+        }
+        
+        .simple-grid__sort-button {
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 2px 4px;
+            border-radius: 3px;
+            font-size: 12px;
+            color: #656d76;
+            transition: all 0.2s;
+        }
+        
+        .simple-grid__sort-button:hover {
+            background: #d0d7de;
+            color: #24292f;
+        }
+        
+        .simple-grid__sort-button--active {
+            background: #0969da;
+            color: white;
+        }
+        
+        .simple-grid__filter-button {
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 2px 4px;
+            border-radius: 3px;
+            font-size: 12px;
+            color: #656d76;
+            transition: all 0.2s;
+            position: relative;
+        }
+        
+        .simple-grid__filter-button:hover {
+            background: #d0d7de;
+            color: #24292f;
+        }
+        
+        .simple-grid__filter-button--active {
+            background: #0969da;
+            color: white;
+        }
+        
+        .simple-grid__filter-dropdown {
+            position: fixed;
+            background: white;
+            border: 1px solid #d0d7de;
+            border-radius: 6px;
+            box-shadow: 0 8px 24px rgba(140, 149, 159, 0.2);
+            z-index: 1000;
+            min-width: 200px;
+            padding: 8px;
+            max-width: 300px;
+        }
+        
+        .simple-grid__filter-dropdown--left {
+            transform: translateX(-100%);
+        }
+        
+        .simple-grid__filter-input {
+            width: 100%;
+            padding: 6px 8px;
+            border: 1px solid #d0d7de;
+            border-radius: 6px;
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+        
+        .simple-grid__filter-input:focus {
+            outline: none;
+            border-color: #0969da;
+            box-shadow: 0 0 0 3px rgba(9, 105, 218, 0.3);
+        }
+        
+        .simple-grid__filter-buttons {
+            display: flex;
+            gap: 4px;
+        }
+        
+        .simple-grid__filter-apply {
+            background: #0969da;
+            color: white;
+            border: none;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            cursor: pointer;
+        }
+        
+        .simple-grid__filter-clear {
+            background: #6f7781;
+            color: white;
+            border: none;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            cursor: pointer;
+        }
+        
+        .simple-grid__body {
+            flex: 1;
+            overflow: auto;
+            position: relative;
+        }
+        
+        .simple-grid__row {
+            display: grid;
+            grid-template-columns: var(--col-name-width) var(--col-age-width) var(--col-email-width) var(--col-department-width) var(--col-salary-width) var(--col-active-width) var(--col-phone-width) var(--col-address-width) var(--col-country-width) var(--col-notes-width);
+            min-height: 32px;
+            min-width: calc(var(--col-name-width) + var(--col-age-width) + var(--col-email-width) + var(--col-department-width) + var(--col-salary-width) + var(--col-active-width) + var(--col-phone-width) + var(--col-address-width) + var(--col-country-width) + var(--col-notes-width));
+        }
+        
+        .simple-grid__cell {
+            padding: 8px 12px;
+            border-right: 1px solid #d0d7de;
+            border-bottom: 1px solid #d0d7de;
+            display: flex;
+            align-items: center;
+            cursor: cell;
+            position: relative;
+            box-sizing: border-box;
+        }
+        
+        .simple-grid__cell:last-child {
+            border-right: none;
+        }
+        
+        .simple-grid__cell--selected {
+            background-color: #0969da20;
+            box-shadow: inset 0 0 0 2px #0969da;
+            z-index: 1;
+        }
+        
+        .simple-grid__cell:hover {
+            background-color: #f6f8fa;
+        }
+        
+        .simple-grid__cell--selected:hover {
+            background-color: #0969da30;
+        }
+        
+        /* Prevent text selection during drag */
+        .simple-grid--dragging {
+            user-select: none;
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+        }
+        
+        .simple-grid--dragging .simple-grid__cell {
+            cursor: crosshair !important;
+        }
+
+        .simple-grid__selection-overlay {
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* Animation for copied cells */
+        @keyframes simple-grid-copied-pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .simple-grid__clipboard-message {
+            animation: simple-grid-fade-in-out 2s ease-in-out;
+        }
+
+        @keyframes simple-grid-fade-in-out {
+            0% { opacity: 0; transform: translateY(-10px); }
+            10% { opacity: 1; transform: translateY(0); }
+            90% { opacity: 1; transform: translateY(0); }
+            100% { opacity: 0; transform: translateY(-10px); }
+        }
+
+        /* Grid footer styles */
+        .simple-grid__footer {
+            background: #f8f9fa;
+            border-top: 1px solid #d0d7de;
+            padding: 6px 12px;
+            font-size: 12px;
+            color: #656d76;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-shrink: 0;
+            min-height: 24px;
+        }
+        
+        .simple-grid__footer-left {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+        
+        .simple-grid__footer-right {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+        
+        .simple-grid__footer-stat {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        
+        .simple-grid__footer-stat-label {
+            font-weight: 500;
+            color: #24292f;
+        }
+        
+        .simple-grid__footer-stat-value {
+            color: #0969da;
+            font-weight: 600;
+        }
+        
+        /* Selection status styles */
+        .status-display {
+            margin-bottom: 15px;
+            padding: 10px;
+            background-color: #f8f9fa;
+            border-radius: 6px;
+        }
+        
+        .status-display h4 {
+            margin: 0 0 10px 0;
+        }
+        
+        .status-display p {
+            margin: 5px 0;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Simple Grid - React Demo</h1>
+        <div id="root"></div>
+    </div>
+
+    <script type="text/babel">
+        const { useState, useCallback, useEffect, useRef, useMemo } = React;
+        
+        // Mock Grid Component that mimics the actual React component behavior
+        const Grid = ({ data, columns, width, height, eventHandlers }) => {
+            const [selection, setSelection] = useState(null);
+            const [currentPosition, setCurrentPosition] = useState(null);
+            const [copiedSelection, setCopiedSelection] = useState(null);
+            const [editingCell, setEditingCell] = useState(null);
+            const [editValue, setEditValue] = useState('');
+            const [clipboardMessage, setClipboardMessage] = useState('');
+            const [sortState, setSortState] = useState({ columnId: null, direction: null });
+            const [filters, setFilters] = useState({});
+            const [openFilter, setOpenFilter] = useState(null);
+            const [filterPosition, setFilterPosition] = useState({ top: 0, left: 0, alignRight: false });
+            const filterButtonRefs = useRef({});
+            const [isDragging, setIsDragging] = useState(false);
+            const [dragStartPosition, setDragStartPosition] = useState(null);
+            const gridRef = useRef(null);
+            const headerRef = useRef(null);
+            const bodyRef = useRef(null);
+            const [scrollLeft, setScrollLeft] = useState(0);
+            
+            // Convert data to grid format with sorting and filtering
+            const gridData = useMemo(() => {
+                let processedData = data.map((item, index) => ({
+                    id: index,
+                    cells: Object.fromEntries(
+                        columns.map(col => [col.id, { value: item[col.id] }])
+                    )
+                }));
+                
+                // Apply filters
+                Object.entries(filters).forEach(([columnId, filterValue]) => {
+                    if (filterValue && filterValue.trim()) {
+                        processedData = processedData.filter(row => {
+                            const cellValue = row.cells[columnId]?.value;
+                            if (cellValue == null) return false;
+                            return String(cellValue).toLowerCase().includes(filterValue.toLowerCase());
+                        });
+                    }
+                });
+                
+                // Apply sorting
+                if (sortState.columnId && sortState.direction) {
+                    processedData.sort((a, b) => {
+                        const aValue = a.cells[sortState.columnId]?.value;
+                        const bValue = b.cells[sortState.columnId]?.value;
+                        
+                        // Handle null/undefined values
+                        if (aValue == null && bValue == null) return 0;
+                        if (aValue == null) return sortState.direction === 'asc' ? -1 : 1;
+                        if (bValue == null) return sortState.direction === 'asc' ? 1 : -1;
+                        
+                        // Type-specific sorting
+                        const column = columns.find(col => col.id === sortState.columnId);
+                        if (column?.type === 'number') {
+                            const numA = parseFloat(String(aValue).replace(/[^0-9.-]/g, '')) || 0;
+                            const numB = parseFloat(String(bValue).replace(/[^0-9.-]/g, '')) || 0;
+                            return sortState.direction === 'asc' ? numA - numB : numB - numA;
+                        } else if (column?.type === 'boolean') {
+                            const boolA = aValue === true ? 1 : 0;
+                            const boolB = bValue === true ? 1 : 0;
+                            return sortState.direction === 'asc' ? boolA - boolB : boolB - boolA;
+                        } else {
+                            // String sorting
+                            const strA = String(aValue).toLowerCase();
+                            const strB = String(bValue).toLowerCase();
+                            if (strA < strB) return sortState.direction === 'asc' ? -1 : 1;
+                            if (strA > strB) return sortState.direction === 'asc' ? 1 : -1;
+                            return 0;
+                        }
+                    });
+                }
+                
+                return processedData;
+            }, [data, columns, sortState, filters]);
+
+            const showClipboardMessage = useCallback((message) => {
+                setClipboardMessage(message);
+                setTimeout(() => setClipboardMessage(''), 2000);
+            }, []);
+
+            const isPositionInSelection = useCallback((row, col, sel) => {
+                if (!sel) return false;
+                const minRow = Math.min(sel.startRow, sel.endRow);
+                const maxRow = Math.max(sel.startRow, sel.endRow);
+                const minCol = Math.min(sel.startColumn, sel.endColumn);
+                const maxCol = Math.max(sel.startColumn, sel.endColumn);
+                return row >= minRow && row <= maxRow && col >= minCol && col <= maxCol;
+            }, []);
+
+            const handleCellClick = useCallback((row, col, event) => {
+                if (event.shiftKey && selection) {
+                    // Extend selection
+                    setSelection({
+                        startRow: selection.startRow,
+                        startColumn: selection.startColumn,
+                        endRow: row,
+                        endColumn: col
+                    });
+                } else {
+                    // New selection
+                    setSelection({
+                        startRow: row,
+                        startColumn: col,
+                        endRow: row,
+                        endColumn: col
+                    });
+                }
+                setCurrentPosition({ row, column: col });
+                scrollToPosition(row, col);
+                
+                if (eventHandlers?.onSelectionChange) {
+                    eventHandlers.onSelectionChange(selection);
+                }
+            }, [selection, eventHandlers, scrollToPosition]);
+            
+            const handleCellMouseDown = useCallback((row, col, event) => {
+                // Prevent text selection while dragging
+                event.preventDefault();
+                
+                if (event.shiftKey && selection) {
+                    // Extend selection
+                    setSelection({
+                        startRow: selection.startRow,
+                        startColumn: selection.startColumn,
+                        endRow: row,
+                        endColumn: col
+                    });
+                } else {
+                    // Start new selection
+                    const newSelection = {
+                        startRow: row,
+                        startColumn: col,
+                        endRow: row,
+                        endColumn: col
+                    };
+                    setSelection(newSelection);
+                    setDragStartPosition({ row, col });
+                    setIsDragging(true);
+                }
+                
+                setCurrentPosition({ row, column: col });
+                scrollToPosition(row, col);
+                
+                if (eventHandlers?.onSelectionChange) {
+                    eventHandlers.onSelectionChange(selection);
+                }
+            }, [selection, eventHandlers, scrollToPosition]);
+            
+            const handleCellMouseEnter = useCallback((row, col) => {
+                if (isDragging && dragStartPosition) {
+                    // Update selection during drag
+                    setSelection({
+                        startRow: dragStartPosition.row,
+                        startColumn: dragStartPosition.col,
+                        endRow: row,
+                        endColumn: col
+                    });
+                    
+                    if (eventHandlers?.onSelectionChange) {
+                        eventHandlers.onSelectionChange({
+                            startRow: dragStartPosition.row,
+                            startColumn: dragStartPosition.col,
+                            endRow: row,
+                            endColumn: col
+                        });
+                    }
+                }
+            }, [isDragging, dragStartPosition, eventHandlers]);
+            
+            const handleMouseUp = useCallback(() => {
+                setIsDragging(false);
+                setDragStartPosition(null);
+            }, []);
+            
+            // Handle horizontal scroll synchronization
+            const handleScroll = useCallback((event) => {
+                const scrollLeft = event.target.scrollLeft;
+                setScrollLeft(scrollLeft);
+                
+                // Sync header scroll with body scroll
+                if (event.target === bodyRef.current && headerRef.current) {
+                    headerRef.current.scrollLeft = scrollLeft;
+                } else if (event.target === headerRef.current && bodyRef.current) {
+                    bodyRef.current.scrollLeft = scrollLeft;
+                }
+            }, []);
+            
+            // Auto-scroll grid when selection reaches edges
+            const scrollToPosition = useCallback((row, col) => {
+                if (!bodyRef.current || !columns.length) return;
+                
+                const bodyElement = bodyRef.current;
+                const cellWidth = columns[col]?.width || 100;
+                const cellHeight = 32; // Row height
+                
+                // Calculate cell position
+                let cellLeft = 0;
+                for (let i = 0; i < col; i++) {
+                    cellLeft += columns[i]?.width || 100;
+                }
+                const cellTop = row * cellHeight;
+                const cellRight = cellLeft + cellWidth;
+                const cellBottom = cellTop + cellHeight;
+                
+                // Get current viewport bounds
+                const viewportLeft = bodyElement.scrollLeft;
+                const viewportTop = bodyElement.scrollTop;
+                const viewportRight = viewportLeft + bodyElement.clientWidth;
+                const viewportBottom = viewportTop + bodyElement.clientHeight;
+                
+                // Calculate scroll adjustments
+                let newScrollLeft = viewportLeft;
+                let newScrollTop = viewportTop;
+                
+                // Horizontal scrolling
+                if (cellLeft < viewportLeft) {
+                    // Cell is to the left of viewport, scroll left
+                    newScrollLeft = Math.max(0, cellLeft - 20); // Add 20px padding
+                } else if (cellRight > viewportRight) {
+                    // Cell is to the right of viewport, scroll right
+                    newScrollLeft = Math.min(
+                        bodyElement.scrollWidth - bodyElement.clientWidth,
+                        cellRight - bodyElement.clientWidth + 20
+                    );
+                }
+                
+                // Vertical scrolling
+                if (cellTop < viewportTop) {
+                    // Cell is above viewport, scroll up
+                    newScrollTop = Math.max(0, cellTop - 20); // Add 20px padding
+                } else if (cellBottom > viewportBottom) {
+                    // Cell is below viewport, scroll down
+                    const maxScrollTop = bodyElement.scrollHeight - bodyElement.clientHeight;
+                    
+                    // For the last few rows, try to show them completely with extra padding
+                    const isNearLastRow = row >= gridData.length - 3;
+                    const extraPadding = isNearLastRow ? 60 : 20; // More padding for last rows
+                    
+                    // Try to position the cell near the top of the viewport when scrolling down
+                    // This ensures the cell is fully visible, especially for the last row
+                    const preferredScrollTop = cellTop - extraPadding;
+                    
+                    // Use the preferred position if it doesn't exceed the max scroll,
+                    // otherwise fall back to showing as much as possible
+                    newScrollTop = Math.min(maxScrollTop, Math.max(viewportTop, preferredScrollTop));
+                    
+                    // Ensure we don't scroll beyond the maximum
+                    newScrollTop = Math.min(maxScrollTop, newScrollTop);
+                }
+                
+                // Apply scroll changes with smooth scrolling
+                if (newScrollLeft !== viewportLeft || newScrollTop !== viewportTop) {
+                    
+                    bodyElement.scrollTo({
+                        left: newScrollLeft,
+                        top: newScrollTop,
+                        behavior: 'auto'
+                    });
+                    
+                    // Sync header scroll
+                    if (headerRef.current && newScrollLeft !== viewportLeft) {
+                        headerRef.current.scrollTo({
+                            left: newScrollLeft,
+                            top: 0,
+                            behavior: 'auto'
+                        });
+                    }
+                }
+            }, [columns, gridData.length]);
+            
+            // Calculate footer statistics
+            const footerStats = useMemo(() => {
+                const stats = {
+                    totalRows: gridData.length,
+                    visibleRows: gridData.length,
+                    selectedCells: 0,
+                    sum: 0,
+                    average: 0,
+                    count: 0,
+                    hasNumericSelection: false
+                };
+                
+                if (selection) {
+                    const { startRow, startColumn, endRow, endColumn } = selection;
+                    const minRow = Math.min(startRow, endRow);
+                    const maxRow = Math.max(startRow, endRow);
+                    const minCol = Math.min(startColumn, endColumn);
+                    const maxCol = Math.max(startColumn, endColumn);
+                    
+                    const selectedValues = [];
+                    const numericValues = [];
+                    
+                    for (let row = minRow; row <= maxRow; row++) {
+                        for (let col = minCol; col <= maxCol; col++) {
+                            if (row < gridData.length && col < columns.length) {
+                                const cellValue = gridData[row]?.cells[columns[col]?.id]?.value;
+                                selectedValues.push(cellValue);
+                                
+                                // Try to parse as number for calculations
+                                if (cellValue != null) {
+                                    let numValue;
+                                    if (typeof cellValue === 'number') {
+                                        numValue = cellValue;
+                                    } else {
+                                        // Handle different numeric formats
+                                        const strValue = String(cellValue);
+                                        const column = columns[col];
+                                        
+                                        if (column?.type === 'number' || column?.id === 'age') {
+                                            // Pure numbers (like age)
+                                            numValue = parseFloat(strValue);
+                                        } else {
+                                            // Currency and other formatted numbers (like salary)
+                                            numValue = parseFloat(strValue.replace(/[^0-9.-]/g, ''));
+                                        }
+                                    }
+                                    
+                                    if (!isNaN(numValue)) {
+                                        numericValues.push(numValue);
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    
+                    stats.selectedCells = selectedValues.length;
+                    stats.count = selectedValues.filter(v => v != null && v !== '').length;
+                    
+                    if (numericValues.length > 0) {
+                        stats.hasNumericSelection = true;
+                        stats.sum = numericValues.reduce((acc, val) => acc + val, 0);
+                        stats.average = stats.sum / numericValues.length;
+                    }
+                }
+                
+                return stats;
+            }, [gridData, selection, columns]);
+
+            const handleCellDoubleClick = useCallback((row, col) => {
+                setEditingCell({ row, column: col });
+                const cellValue = gridData[row]?.cells[columns[col]?.id]?.value || '';
+                setEditValue(String(cellValue));
+            }, [gridData, columns]);
+
+            const handleKeyDown = useCallback((event) => {
+                if (!currentPosition) return;
+                
+                const { row, column } = currentPosition;
+                let newRow = row;
+                let newCol = column;
+                let handled = true;
+
+                switch (event.key) {
+                    case 'ArrowUp':
+                        if (event.ctrlKey || event.metaKey) {
+                            // Jump to top of data or next non-empty cell
+                            newRow = 0;
+                        } else {
+                            newRow = Math.max(0, row - 1);
+                        }
+                        break;
+                    case 'ArrowDown':
+                        if (event.ctrlKey || event.metaKey) {
+                            // Jump to bottom of data or next non-empty cell
+                            newRow = gridData.length - 1;
+                        } else {
+                            newRow = Math.min(gridData.length - 1, row + 1);
+                        }
+                        break;
+                    case 'ArrowLeft':
+                        if (event.ctrlKey || event.metaKey) {
+                            // Jump to leftmost column
+                            newCol = 0;
+                        } else {
+                            newCol = Math.max(0, column - 1);
+                        }
+                        break;
+                    case 'ArrowRight':
+                        if (event.ctrlKey || event.metaKey) {
+                            // Jump to rightmost column
+                            newCol = columns.length - 1;
+                        } else {
+                            newCol = Math.min(columns.length - 1, column + 1);
+                        }
+                        break;
+                    case 'Home':
+                        if (event.ctrlKey || event.metaKey) {
+                            newRow = 0;
+                            newCol = 0;
+                        } else {
+                            newCol = 0;
+                        }
+                        break;
+                    case 'End':
+                        if (event.ctrlKey || event.metaKey) {
+                            newRow = gridData.length - 1;
+                            newCol = columns.length - 1;
+                        } else {
+                            newCol = columns.length - 1;
+                        }
+                        break;
+                    case 'PageUp':
+                        newRow = Math.max(0, row - 10);
+                        break;
+                    case 'PageDown':
+                        newRow = Math.min(gridData.length - 1, row + 10);
+                        break;
+                    case 'Tab':
+                        event.preventDefault();
+                        if (event.shiftKey) {
+                            newCol = column > 0 ? column - 1 : columns.length - 1;
+                            if (newCol === columns.length - 1) {
+                                newRow = Math.max(0, row - 1);
+                            }
+                        } else {
+                            newCol = column < columns.length - 1 ? column + 1 : 0;
+                            if (newCol === 0) {
+                                newRow = Math.min(gridData.length - 1, row + 1);
+                            }
+                        }
+                        break;
+                    case 'Enter':
+                    case 'F2':
+                        setEditingCell({ row, column });
+                        const cellValue = gridData[row]?.cells[columns[column]?.id]?.value || '';
+                        setEditValue(String(cellValue));
+                        handled = false;
+                        break;
+                    case 'c':
+                    case 'C':
+                        if (event.ctrlKey || event.metaKey) {
+                            handleCopy();
+                        } else {
+                            handled = false;
+                        }
+                        break;
+                    case 'v':
+                    case 'V':
+                        if (event.ctrlKey || event.metaKey) {
+                            handlePaste();
+                        } else {
+                            handled = false;
+                        }
+                        break;
+                    case 'x':
+                    case 'X':
+                        if (event.ctrlKey || event.metaKey) {
+                            handleCut();
+                        } else {
+                            handled = false;
+                        }
+                        break;
+                    default:
+                        handled = false;
+                }
+
+                if (handled) {
+                    event.preventDefault();
+                    
+                    const extendSelection = event.shiftKey;
+                    if (newRow !== row || newCol !== column) {
+                        setCurrentPosition({ row: newRow, column: newCol });
+                        
+                        // Auto-scroll to keep the new position visible
+                        scrollToPosition(newRow, newCol);
+                        
+                        if (extendSelection && selection) {
+                            setSelection({
+                                startRow: selection.startRow,
+                                startColumn: selection.startColumn,
+                                endRow: newRow,
+                                endColumn: newCol
+                            });
+                        } else {
+                            setSelection({
+                                startRow: newRow,
+                                startColumn: newCol,
+                                endRow: newRow,
+                                endColumn: newCol
+                            });
+                        }
+                        
+                        if (eventHandlers?.onSelectionChange) {
+                            eventHandlers.onSelectionChange(selection);
+                        }
+                    }
+                }
+            }, [currentPosition, selection, gridData, columns, eventHandlers, scrollToPosition]);
+
+            const handleCopy = useCallback(async () => {
+                if (!selection) return;
+                
+                try {
+                    // Extract data from selection
+                    const { startRow, startColumn, endRow, endColumn } = selection;
+                    const minRow = Math.min(startRow, endRow);
+                    const maxRow = Math.max(startRow, endRow);
+                    const minCol = Math.min(startColumn, endColumn);
+                    const maxCol = Math.max(startColumn, endColumn);
+                    
+                    const clipboardData = [];
+                    for (let row = minRow; row <= maxRow; row++) {
+                        const rowData = [];
+                        for (let col = minCol; col <= maxCol; col++) {
+                            const cellValue = gridData[row]?.cells[columns[col]?.id]?.value || '';
+                            rowData.push(String(cellValue));
+                        }
+                        clipboardData.push(rowData.join('\t'));
+                    }
+                    
+                    const clipboardText = clipboardData.join('\n');
+                    
+                    // Copy to system clipboard
+                    await navigator.clipboard.writeText(clipboardText);
+                    
+                    // Store selection for internal paste operations
+                    setCopiedSelection(selection);
+                    localStorage.setItem('simple-grid-clipboard', JSON.stringify({
+                        data: clipboardText,
+                        selection: selection,
+                        timestamp: Date.now()
+                    }));
+                    
+                    showClipboardMessage('Copied selection to clipboard');
+                    
+                    if (eventHandlers?.onCopy) {
+                        eventHandlers.onCopy(selection);
+                    }
+                } catch (error) {
+                    console.error('Failed to copy to clipboard:', error);
+                    showClipboardMessage('Copy failed - clipboard access denied');
+                }
+            }, [selection, gridData, columns, eventHandlers, showClipboardMessage]);
+
+            const handlePaste = useCallback(async () => {
+                if (!selection) return;
+                
+                try {
+                    // Try to get data from system clipboard first
+                    let clipboardText = '';
+                    try {
+                        clipboardText = await navigator.clipboard.readText();
+                    } catch (error) {
+                        // Fallback to stored clipboard data
+                        const stored = localStorage.getItem('simple-grid-clipboard');
+                        if (stored) {
+                            const clipboardData = JSON.parse(stored);
+                            clipboardText = clipboardData.data;
+                        } else {
+                            throw new Error('No clipboard data available');
+                        }
+                    }
+                    
+                    if (!clipboardText.trim()) {
+                        showClipboardMessage('No clipboard data to paste');
+                        return;
+                    }
+                    
+                    // Parse clipboard data (TSV format)
+                    const rows = clipboardText.trim().split('\n');
+                    const clipboardMatrix = rows.map(row => row.split('\t'));
+                    
+                    const { startRow, startColumn } = selection;
+                    let updatedData = [...data];
+                    let changedCells = 0;
+                    
+                    // Apply clipboard data starting from selection position
+                    for (let i = 0; i < clipboardMatrix.length; i++) {
+                        const targetRow = startRow + i;
+                        if (targetRow >= updatedData.length) break;
+                        
+                        const clipboardRow = clipboardMatrix[i];
+                        for (let j = 0; j < clipboardRow.length; j++) {
+                            const targetCol = startColumn + j;
+                            if (targetCol >= columns.length) break;
+                            
+                            const columnId = columns[targetCol].id;
+                            const column = columns[targetCol];
+                            let newValue = clipboardRow[j];
+                            
+                            // Parse value based on column type
+                            if (column.type === 'number') {
+                                const parsed = parseFloat(newValue);
+                                newValue = isNaN(parsed) ? newValue : parsed;
+                            } else if (column.type === 'boolean') {
+                                newValue = newValue.toLowerCase() === 'true';
+                            }
+                            
+                            // Update the data
+                            updatedData[targetRow] = {
+                                ...updatedData[targetRow],
+                                [columnId]: newValue
+                            };
+                            changedCells++;
+                        }
+                    }
+                    
+                    // Update data state if we made changes
+                    if (changedCells > 0) {
+                        // Update the data directly
+                        if (eventHandlers?.onCellChange) {
+                            // Update the data through the parent component
+                            eventHandlers.onCellChange(
+                                { row: startRow, column: startColumn },
+                                updatedData,
+                                'bulk paste operation'
+                            );
+                        }
+                    }
+                    
+                    showClipboardMessage(`Pasted data to ${changedCells} cells`);
+                    
+                    if (eventHandlers?.onPaste) {
+                        eventHandlers.onPaste(selection, changedCells > 0);
+                    }
+                    
+                } catch (error) {
+                    console.error('Failed to paste from clipboard:', error);
+                    showClipboardMessage('Paste failed - no valid data');
+                    
+                    if (eventHandlers?.onPaste) {
+                        eventHandlers.onPaste(selection, false);
+                    }
+                }
+            }, [selection, data, columns, eventHandlers, showClipboardMessage]);
+
+            const handleCut = useCallback(() => {
+                if (!selection) return;
+                setCopiedSelection(selection);
+                showClipboardMessage('Cut selection');
+                
+                if (eventHandlers?.onCut) {
+                    eventHandlers.onCut(selection);
+                }
+            }, [selection, eventHandlers, showClipboardMessage]);
+            
+            // Sort handlers
+            const handleSort = useCallback((columnId) => {
+                setSortState(prevState => {
+                    if (prevState.columnId === columnId) {
+                        // Cycle through: asc -> desc -> none
+                        if (prevState.direction === 'asc') {
+                            return { columnId, direction: 'desc' };
+                        } else if (prevState.direction === 'desc') {
+                            return { columnId: null, direction: null };
+                        }
+                    }
+                    return { columnId, direction: 'asc' };
+                });
+                
+                if (eventHandlers?.onSort) {
+                    eventHandlers.onSort(columnId, sortState.direction);
+                }
+            }, [eventHandlers, sortState]);
+            
+            // Filter handlers
+            const handleFilterToggle = useCallback((columnId) => {
+                if (openFilter === columnId) {
+                    setOpenFilter(null);
+                    return;
+                }
+                
+                const buttonElement = filterButtonRefs.current[columnId];
+                if (buttonElement) {
+                    const rect = buttonElement.getBoundingClientRect();
+                    const viewportWidth = window.innerWidth;
+                    const dropdownWidth = 200; // min-width from CSS
+                    
+                    // Check if there's enough space on the right
+                    const spaceOnRight = viewportWidth - rect.right;
+                    const alignRight = spaceOnRight < dropdownWidth;
+                    
+                    setFilterPosition({
+                        top: rect.bottom + 4,
+                        left: alignRight ? rect.left - dropdownWidth + rect.width : rect.left,
+                        alignRight
+                    });
+                }
+                
+                setOpenFilter(columnId);
+            }, [openFilter]);
+            
+            const handleFilterChange = useCallback((columnId, value) => {
+                setFilters(prev => ({
+                    ...prev,
+                    [columnId]: value
+                }));
+                
+                if (eventHandlers?.onFilter) {
+                    eventHandlers.onFilter(columnId, value);
+                }
+            }, [eventHandlers]);
+            
+            const handleFilterClear = useCallback((columnId) => {
+                setFilters(prev => {
+                    const newFilters = { ...prev };
+                    delete newFilters[columnId];
+                    return newFilters;
+                });
+                setOpenFilter(null);
+                
+                if (eventHandlers?.onFilter) {
+                    eventHandlers.onFilter(columnId, '');
+                }
+            }, [eventHandlers]);
+
+            const commitEdit = useCallback(() => {
+                if (!editingCell) return;
+                
+                const columnId = columns[editingCell.column]?.id;
+                const oldValue = data[editingCell.row]?.[columnId] || '';
+                
+                // Parse value based on column type
+                let newValue = editValue;
+                const column = columns[editingCell.column];
+                if (column?.type === 'number') {
+                    const parsed = parseFloat(editValue);
+                    newValue = isNaN(parsed) ? editValue : parsed;
+                } else if (column?.type === 'boolean') {
+                    newValue = editValue.toLowerCase() === 'true';
+                }
+                
+                // Update the actual data
+                if (eventHandlers?.onCellChange) {
+                    eventHandlers.onCellChange(editingCell, newValue, oldValue);
+                }
+                
+                setEditingCell(null);
+                setEditValue('');
+            }, [editingCell, editValue, data, columns, eventHandlers]);
+
+            const cancelEdit = useCallback(() => {
+                setEditingCell(null);
+                setEditValue('');
+            }, []);
+
+            // Set up keyboard event listener
+            useEffect(() => {
+                const handleGlobalKeyDown = (event) => {
+                    if (!editingCell) {
+                        handleKeyDown(event);
+                    }
+                };
+                
+                document.addEventListener('keydown', handleGlobalKeyDown);
+                return () => document.removeEventListener('keydown', handleGlobalKeyDown);
+            }, [handleKeyDown, editingCell]);
+            
+            // Click outside to close filter dropdowns and handle drag selection
+            useEffect(() => {
+                const handleClickOutside = (event) => {
+                    if (!event.target.closest('.simple-grid__filter-button') && 
+                        !event.target.closest('.simple-grid__filter-dropdown')) {
+                        setOpenFilter(null);
+                    }
+                };
+                
+                const handleResize = () => {
+                    // Close dropdown on window resize to avoid positioning issues
+                    setOpenFilter(null);
+                };
+                
+                const handleGlobalMouseUp = () => {
+                    handleMouseUp();
+                };
+                
+                if (openFilter) {
+                    document.addEventListener('mousedown', handleClickOutside);
+                    window.addEventListener('resize', handleResize);
+                    window.addEventListener('scroll', handleResize);
+                    return () => {
+                        document.removeEventListener('mousedown', handleClickOutside);
+                        window.removeEventListener('resize', handleResize);
+                        window.removeEventListener('scroll', handleResize);
+                    };
+                }
+                
+                // Always listen for mouse up to end drag selection
+                document.addEventListener('mouseup', handleGlobalMouseUp);
+                return () => {
+                    document.removeEventListener('mouseup', handleGlobalMouseUp);
+                };
+            }, [openFilter, handleMouseUp]);
+            
+
+            // Grid rendering
+            const renderCell = (row, col) => {
+                const isSelected = isPositionInSelection(row, col, selection);
+                const isEditing = editingCell && editingCell.row === row && editingCell.column === col;
+                const cellValue = gridData[row]?.cells[columns[col]?.id]?.value;
+                const displayValue = cellValue !== undefined ? cellValue : '';
+                
+                if (isEditing) {
+                    return (
+                        <input
+                            type="text"
+                            value={editValue}
+                            onChange={(e) => setEditValue(e.target.value)}
+                            onKeyDown={(e) => {
+                                if (e.key === 'Enter') {
+                                    commitEdit();
+                                } else if (e.key === 'Escape') {
+                                    cancelEdit();
+                                }
+                            }}
+                            onBlur={commitEdit}
+                            autoFocus
+                            style={{
+                                width: '100%',
+                                border: 'none',
+                                background: 'transparent',
+                                outline: 'none',
+                                padding: 0,
+                                fontSize: 'inherit',
+                                fontFamily: 'inherit',
+                            }}
+                        />
+                    );
+                }
+                
+                return String(displayValue === true ? 'true' : displayValue === false ? 'false' : displayValue);
+            };
+
+            return (
+                <div 
+                    className={`simple-grid ${isDragging ? 'simple-grid--dragging' : ''}`}
+                    style={{ width, height }}
+                    tabIndex={0}
+                    ref={gridRef}
+                >
+                    <div className="simple-grid__container">
+                        <div className="simple-grid__header" ref={headerRef} onScroll={handleScroll}>
+                            <div className="simple-grid__header-row">
+                                {columns.map((column, index) => (
+                                    <div
+                                        key={column.id}
+                                        className="simple-grid__header-cell"
+                                    >
+                                        <div className="simple-grid__header-content">
+                                            <span className="simple-grid__header-title">{column.title}</span>
+                                            <div className="simple-grid__header-controls">
+                                                {column.sortable && (
+                                                    <button
+                                                        className={`simple-grid__sort-button ${
+                                                            sortState.columnId === column.id ? 'simple-grid__sort-button--active' : ''
+                                                        }`}
+                                                        onClick={() => handleSort(column.id)}
+                                                        title={`Sort ${column.title}`}
+                                                    >
+                                                        {sortState.columnId === column.id ? 
+                                                            (sortState.direction === 'asc' ? '↑' : '↓') : '↕'
+                                                        }
+                                                    </button>
+                                                )}
+                                                {column.filterable && (
+                                                    <button
+                                                        ref={el => filterButtonRefs.current[column.id] = el}
+                                                        className={`simple-grid__filter-button ${
+                                                            filters[column.id] ? 'simple-grid__filter-button--active' : ''
+                                                        }`}
+                                                        onClick={() => handleFilterToggle(column.id)}
+                                                        title={`Filter ${column.title}`}
+                                                    >
+                                                        🔍
+                                                    </button>
+                                                )}
+                                            </div>
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                        <div className="simple-grid__body" ref={bodyRef} onScroll={handleScroll}>
+                            {gridData.map((item, rowIndex) => (
+                                <div key={rowIndex} className="simple-grid__row">
+                                    {columns.map((column, colIndex) => (
+                                        <div
+                                            key={column.id}
+                                            className={`simple-grid__cell ${
+                                                isPositionInSelection(rowIndex, colIndex, selection)
+                                                    ? 'simple-grid__cell--selected'
+                                                    : ''
+                                            }`}
+                                            onMouseDown={(e) => handleCellMouseDown(rowIndex, colIndex, e)}
+                                            onMouseEnter={() => handleCellMouseEnter(rowIndex, colIndex)}
+                                            onClick={(e) => handleCellClick(rowIndex, colIndex, e)}
+                                            onDoubleClick={() => handleCellDoubleClick(rowIndex, colIndex)}
+                                            style={{ 
+                                                userSelect: isDragging ? 'none' : 'auto',
+                                                cursor: isDragging ? 'crosshair' : 'cell'
+                                            }}
+                                        >
+                                            {renderCell(rowIndex, colIndex)}
+                                        </div>
+                                    ))}
+                                </div>
+                            ))}
+                        </div>
+                        
+                        {/* Grid Footer */}
+                        <div className="simple-grid__footer">
+                            <div className="simple-grid__footer-left">
+                                <div className="simple-grid__footer-stat">
+                                    <span className="simple-grid__footer-stat-label">Rows:</span>
+                                    <span className="simple-grid__footer-stat-value">{footerStats.totalRows}</span>
+                                </div>
+                                {selection && (
+                                    <div className="simple-grid__footer-stat">
+                                        <span className="simple-grid__footer-stat-label">Selected:</span>
+                                        <span className="simple-grid__footer-stat-value">{footerStats.selectedCells} cells</span>
+                                    </div>
+                                )}
+                            </div>
+                            
+                            <div className="simple-grid__footer-right">
+                                {footerStats.hasNumericSelection && (
+                                    <>
+                                        <div className="simple-grid__footer-stat">
+                                            <span className="simple-grid__footer-stat-label">Sum:</span>
+                                            <span className="simple-grid__footer-stat-value">
+                                                {footerStats.sum.toLocaleString(undefined, { maximumFractionDigits: 2 })}
+                                            </span>
+                                        </div>
+                                        <div className="simple-grid__footer-stat">
+                                            <span className="simple-grid__footer-stat-label">Average:</span>
+                                            <span className="simple-grid__footer-stat-value">
+                                                {footerStats.average.toLocaleString(undefined, { maximumFractionDigits: 2 })}
+                                            </span>
+                                        </div>
+                                        <div className="simple-grid__footer-stat">
+                                            <span className="simple-grid__footer-stat-label">Count:</span>
+                                            <span className="simple-grid__footer-stat-value">{footerStats.count}</span>
+                                        </div>
+                                    </>
+                                )}
+                                {!footerStats.hasNumericSelection && selection && (
+                                    <div className="simple-grid__footer-stat">
+                                        <span className="simple-grid__footer-stat-label">Count:</span>
+                                        <span className="simple-grid__footer-stat-value">{footerStats.count}</span>
+                                    </div>
+                                )}
+                                <div className="simple-grid__footer-stat">
+                                    <span className="simple-grid__footer-stat-value">
+                                        {currentPosition ? `R${currentPosition.row + 1}C${currentPosition.column + 1}` : 'Ready'}
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    {/* Clipboard message */}
+                    {clipboardMessage && (
+                        <div className="simple-grid__clipboard-message">
+                            {clipboardMessage}
+                        </div>
+                    )}
+                    
+                    {/* Filter dropdown portal */}
+                    {openFilter && (
+                        <div 
+                            className={`simple-grid__filter-dropdown ${filterPosition.alignRight ? 'simple-grid__filter-dropdown--left' : ''}`}
+                            style={{
+                                top: `${filterPosition.top}px`,
+                                left: `${filterPosition.left}px`
+                            }}
+                        >
+                            <input
+                                type="text"
+                                className="simple-grid__filter-input"
+                                placeholder={`Filter ${columns.find(col => col.id === openFilter)?.title}...`}
+                                value={filters[openFilter] || ''}
+                                onChange={(e) => handleFilterChange(openFilter, e.target.value)}
+                                autoFocus
+                            />
+                            <div className="simple-grid__filter-buttons">
+                                <button
+                                    className="simple-grid__filter-apply"
+                                    onClick={() => setOpenFilter(null)}
+                                >
+                                    Apply
+                                </button>
+                                <button
+                                    className="simple-grid__filter-clear"
+                                    onClick={() => handleFilterClear(openFilter)}
+                                >
+                                    Clear
+                                </button>
+                            </div>
+                        </div>
+                    )}
+                </div>
+            );
+        };
+
+        const App = () => {
+            const [selectedCells, setSelectedCells] = useState(null);
+            const [editingStatus, setEditingStatus] = useState('');
+            const [clipboardStatus, setClipboardStatus] = useState('');
+            
+            const columns = [
+                { 
+                    id: 'name', 
+                    title: 'Name', 
+                    width: 200, 
+                    type: 'text',
+                    resizable: true,
+                    sortable: true,
+                    filterable: true
+                },
+                { 
+                    id: 'age', 
+                    title: 'Age', 
+                    width: 100, 
+                    type: 'number',
+                    resizable: true,
+                    sortable: true,
+                    filterable: true,
+                    minWidth: 80,
+                    maxWidth: 150
+                },
+                { 
+                    id: 'email', 
+                    title: 'Email', 
+                    width: 250, 
+                    type: 'text',
+                    resizable: true,
+                    sortable: true,
+                    filterable: true
+                },
+                { 
+                    id: 'department', 
+                    title: 'Department', 
+                    width: 150, 
+                    type: 'text',
+                    resizable: true,
+                    sortable: true,
+                    filterable: true
+                },
+                { 
+                    id: 'salary', 
+                    title: 'Salary', 
+                    width: 120, 
+                    type: 'text',
+                    resizable: true,
+                    sortable: true,
+                    filterable: true
+                },
+                { 
+                    id: 'active', 
+                    title: 'Active', 
+                    width: 80, 
+                    type: 'boolean',
+                    resizable: true,
+                    sortable: true,
+                    filterable: true,
+                    readonly: false
+                },
+                { 
+                    id: 'phone', 
+                    title: 'Phone', 
+                    width: 140, 
+                    type: 'text',
+                    resizable: true,
+                    sortable: true,
+                    filterable: true
+                },
+                { 
+                    id: 'address', 
+                    title: 'Address', 
+                    width: 200, 
+                    type: 'text',
+                    resizable: true,
+                    sortable: true,
+                    filterable: true
+                },
+                { 
+                    id: 'country', 
+                    title: 'Country', 
+                    width: 120, 
+                    type: 'text',
+                    resizable: true,
+                    sortable: true,
+                    filterable: true
+                },
+                { 
+                    id: 'notes', 
+                    title: 'Notes', 
+                    width: 250, 
+                    type: 'text',
+                    resizable: true,
+                    sortable: true,
+                    filterable: true
+                },
+            ];
+
+            // Initialize data from localStorage or use default
+            const getInitialData = () => {
+                try {
+                    const saved = localStorage.getItem('simple-grid-data');
+                    if (saved) {
+                        return JSON.parse(saved);
+                    }
+                } catch (error) {
+                    console.warn('Failed to load data from localStorage:', error);
+                }
+                
+                // Default data
+                return [
+                    { name: 'John Doe', age: 30, email: 'john.doe@example.com', department: 'Engineering', salary: '$75,000', active: true, phone: '+1-555-0101', address: '123 Main St', country: 'USA', notes: 'Senior developer with React expertise' },
+                    { name: 'Jane Smith', age: 25, email: 'jane.smith@example.com', department: 'Design', salary: '$65,000', active: true, phone: '+1-555-0102', address: '456 Oak Ave', country: 'USA', notes: 'UX designer focused on accessibility' },
+                    { name: 'Bob Johnson', age: 35, email: 'bob.johnson@example.com', department: 'Sales', salary: '$55,000', active: false, phone: '+1-555-0103', address: '789 Pine Rd', country: 'USA', notes: 'Account manager on leave' },
+                    { name: 'Alice Brown', age: 28, email: 'alice.brown@example.com', department: 'Marketing', salary: '$60,000', active: true, phone: '+1-555-0104', address: '321 Elm St', country: 'USA', notes: 'Digital marketing specialist' },
+                    { name: 'Charlie Davis', age: 42, email: 'charlie.davis@example.com', department: 'HR', salary: '$70,000', active: true, phone: '+1-555-0105', address: '654 Maple Dr', country: 'USA', notes: 'HR business partner' },
+                    { name: 'Diana Wilson', age: 33, email: 'diana.wilson@example.com', department: 'Engineering', salary: '$80,000', active: true, phone: '+1-555-0106', address: '987 Cedar Ln', country: 'USA', notes: 'Full-stack developer and team lead' },
+                    { name: 'Eve Miller', age: 29, email: 'eve.miller@example.com', department: 'Design', salary: '$67,000', active: false, phone: '+1-555-0107', address: '147 Birch Way', country: 'USA', notes: 'Product designer currently remote' },
+                    { name: 'Frank Garcia', age: 38, email: 'frank.garcia@example.com', department: 'Sales', salary: '$58,000', active: true, phone: '+1-555-0108', address: '258 Spruce St', country: 'USA', notes: 'Sales representative for West Coast' },
+                    { name: 'Grace Lee', age: 31, email: 'grace.lee@example.com', department: 'Engineering', salary: '$78,000', active: true, phone: '+1-555-0109', address: '369 Willow Ave', country: 'USA', notes: 'Backend engineer specializing in APIs' },
+                    { name: 'Henry Zhang', age: 27, email: 'henry.zhang@example.com', department: 'Design', salary: '$63,000', active: true, phone: '+1-555-0110', address: '741 Poplar Rd', country: 'USA', notes: 'Visual designer with branding focus' },
+                    { name: 'Sarah Wilson', age: 26, email: 'sarah.wilson@example.com', department: 'Engineering', salary: '$72,000', active: true, phone: '+1-555-0111', address: '852 Ash Dr', country: 'USA', notes: 'Frontend developer, React specialist' },
+                    { name: 'Mike Johnson', age: 34, email: 'mike.johnson@example.com', department: 'Sales', salary: '$59,000', active: true, phone: '+1-555-0112', address: '963 Hickory Ln', country: 'USA', notes: 'Enterprise sales account executive' },
+                    { name: 'Lisa Chen', age: 32, email: 'lisa.chen@example.com', department: 'Marketing', salary: '$64,000', active: false, phone: '+1-555-0113', address: '159 Walnut Way', country: 'USA', notes: 'Content marketing manager on sabbatical' },
+                    { name: 'Tom Rodriguez', age: 29, email: 'tom.rodriguez@example.com', department: 'Design', salary: '$66,000', active: true, phone: '+1-555-0114', address: '357 Cherry St', country: 'USA', notes: 'Interaction designer for mobile apps' },
+                    { name: 'Amy Davis', age: 31, email: 'amy.davis@example.com', department: 'HR', salary: '$68,000', active: true, phone: '+1-555-0115', address: '753 Sycamore Ave', country: 'USA', notes: 'Talent acquisition and onboarding specialist' },
+                ];
+            };
+            
+            const [data, setData] = useState(getInitialData);
+            
+            // Save data to localStorage whenever it changes
+            useEffect(() => {
+                try {
+                    localStorage.setItem('simple-grid-data', JSON.stringify(data));
+                } catch (error) {
+                    console.warn('Failed to save data to localStorage:', error);
+                }
+            }, [data]);
+
+            const handleCellChange = (position, newValue, oldValue) => {
+                // Handle bulk paste operations (newValue is the full data array)
+                if (oldValue === 'bulk paste operation' && Array.isArray(newValue)) {
+                    setData(newValue);
+                    setEditingStatus(`Pasted data to multiple cells`);
+                    setTimeout(() => setEditingStatus(''), 3000);
+                    return;
+                }
+                
+                // Handle individual cell changes
+                const columnId = columns[position.column]?.id;
+                if (columnId) {
+                    // Update the data array
+                    setData(prevData => {
+                        const newData = [...prevData];
+                        newData[position.row] = {
+                            ...newData[position.row],
+                            [columnId]: newValue
+                        };
+                        return newData;
+                    });
+                }
+                
+                setEditingStatus(`Cell (${position.row}, ${position.column}) changed from '${oldValue}' to '${newValue}'`);
+                setTimeout(() => setEditingStatus(''), 3000);
+            };
+
+            const handleSelectionChange = (selection) => {
+                setSelectedCells(selection);
+            };
+
+            const handleCopy = (selection) => {
+                const rowCount = selection ? Math.abs(selection.endRow - selection.startRow) + 1 : 0;
+                const colCount = selection ? Math.abs(selection.endColumn - selection.startColumn) + 1 : 0;
+                setClipboardStatus(`Copied ${rowCount}×${colCount} cells to clipboard`);
+                setTimeout(() => setClipboardStatus(''), 3000);
+            };
+
+            const handlePaste = (selection, success) => {
+                if (success) {
+                    const rowCount = selection ? Math.abs(selection.endRow - selection.startRow) + 1 : 0;
+                    const colCount = selection ? Math.abs(selection.endColumn - selection.startColumn) + 1 : 0;
+                    setClipboardStatus(`Pasted data to ${rowCount}×${colCount} cells`);
+                } else {
+                    setClipboardStatus('Paste operation failed');
+                }
+                setTimeout(() => setClipboardStatus(''), 3000);
+            };
+
+            const handleCut = (selection) => {
+                const rowCount = selection ? Math.abs(selection.endRow - selection.startRow) + 1 : 0;
+                const colCount = selection ? Math.abs(selection.endColumn - selection.startColumn) + 1 : 0;
+                setClipboardStatus(`Cut ${rowCount}×${colCount} cells to clipboard`);
+                setTimeout(() => setClipboardStatus(''), 3000);
+            };
+            
+            const resetData = () => {
+                if (confirm('Reset all data to original values? This will clear all your changes.')) {
+                    localStorage.removeItem('simple-grid-data');
+                    setData(getInitialData());
+                    setEditingStatus('Data reset to original values');
+                    setTimeout(() => setEditingStatus(''), 3000);
+                }
+            };
+
+            const getSelectionInfo = () => {
+                if (!selectedCells) return 'No selection';
+                
+                const { startRow, startColumn, endRow, endColumn } = selectedCells;
+                const rowCount = Math.abs(endRow - startRow) + 1;
+                const colCount = Math.abs(endColumn - startColumn) + 1;
+                
+                if (rowCount === 1 && colCount === 1) {
+                    return `Selected: Cell (${startRow}, ${startColumn})`;
+                }
+                
+                return `Selected: ${rowCount}×${colCount} range from (${Math.min(startRow, endRow)}, ${Math.min(startColumn, endColumn)}) to (${Math.max(startRow, endRow)}, ${Math.max(startColumn, endColumn)})`;
+            };
+
+            return (
+                <div>
+                    <div className="status-display">
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
+                            <h4 style={{ margin: 0 }}>Selection & Editing Demo</h4>
+                            <button 
+                                onClick={resetData}
+                                style={{
+                                    background: '#d73a49',
+                                    color: 'white',
+                                    border: 'none',
+                                    padding: '6px 12px',
+                                    borderRadius: '6px',
+                                    fontSize: '12px',
+                                    cursor: 'pointer',
+                                    fontWeight: '500'
+                                }}
+                                title="Reset all data to original values"
+                            >
+                                🔄 Reset Data
+                            </button>
+                        </div>
+                        <p data-testid="selection-info"><strong>Selection:</strong> {getSelectionInfo()}</p>
+                        {editingStatus && (
+                            <p data-testid="edit-info" style={{ color: '#28a745' }}>
+                                <strong>Last Edit:</strong> {editingStatus}
+                            </p>
+                        )}
+                        {clipboardStatus && (
+                            <p data-testid="clipboard-info" style={{ color: '#0969da' }}>
+                                <strong>Clipboard:</strong> {clipboardStatus}
+                            </p>
+                        )}
+                        <p style={{ fontSize: '12px', color: '#656d76', margin: '8px 0 0 0' }}>
+                            💾 Changes are automatically saved to localStorage and persist across page refreshes
+                        </p>
+                    </div>
+                    
+                    <div className="grid-container">
+                        <Grid
+                            data={data}
+                            columns={columns}
+                            width="100%"
+                            height={400}
+                            theme={{
+                                colors: {
+                                    background: '#ffffff',
+                                    headerBackground: '#f5f5f5',
+                                    borderColor: '#d0d7de',
+                                    selectedBackground: '#0969da20',
+                                    selectedBorder: '#0969da',
+                                    hoverBackground: '#f6f8fa',
+                                    textColor: '#24292f',
+                                    headerTextColor: '#24292f'
+                                },
+                                spacing: {
+                                    cellPadding: '8px 12px',
+                                    headerPadding: '8px 12px'
+                                },
+                                borders: {
+                                    cell: '1px solid #d0d7de',
+                                    header: '1px solid #d0d7de',
+                                    selected: '2px solid #0969da'
+                                },
+                                fonts: {
+                                    family: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
+                                    size: '14px',
+                                    weight: '400'
+                                }
+                            }}
+                            config={{
+                                virtualization: {
+                                    enabled: true,
+                                    rowHeight: 32,
+                                    overscan: 5
+                                },
+                                selection: {
+                                    mode: 'range',
+                                    showBorder: true
+                                },
+                                editing: {
+                                    enabled: true,
+                                    mode: 'doubleClick'
+                                },
+                                sorting: {
+                                    enabled: true,
+                                    multiple: false
+                                },
+                                filtering: {
+                                    enabled: true,
+                                    mode: 'header'
+                                },
+                                resizing: {
+                                    columns: true,
+                                    rows: false
+                                },
+                                keyboard: {
+                                    navigation: true,
+                                    editing: true
+                                }
+                            }}
+                            className="demo-grid"
+                            style={{ 
+                                borderRadius: '6px',
+                                overflow: 'hidden'
+                            }}
+                            eventHandlers={{
+                                onCellClick: (position, event) => {
+                                    console.log('Cell clicked:', position, event);
+                                },
+                                onCellDoubleClick: (position, event) => {
+                                    console.log('Cell double-clicked:', position, event);
+                                },
+                                onCellChange: handleCellChange,
+                                onSelectionChange: handleSelectionChange,
+                                onColumnResize: (columnId, newWidth) => {
+                                    console.log('Column resized:', columnId, newWidth);
+                                },
+                                onRowResize: (rowIndex, newHeight) => {
+                                    console.log('Row resized:', rowIndex, newHeight);
+                                },
+                                onSort: (columnId, direction) => {
+                                    console.log('Sort triggered:', columnId, direction);
+                                },
+                                onFilter: (columnId, filterValue) => {
+                                    console.log('Filter applied:', columnId, filterValue);
+                                },
+                                onKeyDown: (event, position) => {
+                                    console.log('Key pressed:', event.key, 'at position:', position);
+                                },
+                                onCopy: handleCopy,
+                                onPaste: handlePaste,
+                                onCut: handleCut
+                            }}
+                        />
+                    </div>
+                    
+                    <div style={{ marginTop: '20px' }}>
+                        <h3>🎯 Complete Feature Showcase</h3>
+                        
+                        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px', marginBottom: '20px' }}>
+                            <div>
+                                <h4 style={{ color: '#0969da', marginBottom: '10px' }}>📋 Grid Configuration</h4>
+                                <ul style={{ fontSize: '13px', lineHeight: '1.6' }}>
+                                    <li><strong>Virtualization:</strong> Enabled with 5 row overscan</li>
+                                    <li><strong>Selection Mode:</strong> Range selection enabled</li>
+                                    <li><strong>Editing Mode:</strong> Double-click to edit</li>
+                                    <li><strong>Sorting:</strong> Single column sorting</li>
+                                    <li><strong>Filtering:</strong> Header-based filtering</li>
+                                    <li><strong>Resizing:</strong> Column resizing enabled</li>
+                                    <li><strong>Keyboard:</strong> Full navigation + editing</li>
+                                </ul>
+                            </div>
+                            
+                            <div>
+                                <h4 style={{ color: '#0969da', marginBottom: '10px' }}>🎨 Theme Options</h4>
+                                <ul style={{ fontSize: '13px', lineHeight: '1.6' }}>
+                                    <li><strong>Colors:</strong> GitHub-style theme</li>
+                                    <li><strong>Spacing:</strong> 8px cell padding</li>
+                                    <li><strong>Borders:</strong> Subtle 1px borders</li>
+                                    <li><strong>Selection:</strong> Blue highlight with transparency</li>
+                                    <li><strong>Fonts:</strong> System font stack</li>
+                                    <li><strong>Hover:</strong> Light blue background</li>
+                                </ul>
+                            </div>
+                        </div>
+                        
+                        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px', marginBottom: '20px' }}>
+                            <div>
+                                <h4 style={{ color: '#28a745', marginBottom: '10px' }}>⌨️ Keyboard Features</h4>
+                                <ul style={{ fontSize: '13px', lineHeight: '1.6' }}>
+                                    <li><strong>Arrow Keys:</strong> Cell navigation</li>
+                                    <li><strong>Ctrl+Arrow:</strong> Boundary jumping</li>
+                                    <li><strong>Home/End:</strong> Row start/end</li>
+                                    <li><strong>Ctrl+Home/End:</strong> Grid corners</li>
+                                    <li><strong>Page Up/Down:</strong> Vertical paging</li>
+                                    <li><strong>Tab/Shift+Tab:</strong> Cell traversal</li>
+                                    <li><strong>F2/Enter:</strong> Start editing</li>
+                                    <li><strong>Escape:</strong> Cancel editing</li>
+                                </ul>
+                            </div>
+                            
+                            <div>
+                                <h4 style={{ color: '#6f42c1', marginBottom: '10px' }}>🔧 Column Configuration</h4>
+                                <ul style={{ fontSize: '13px', lineHeight: '1.6' }}>
+                                    <li><strong>Types:</strong> text, number, boolean</li>
+                                    <li><strong>Resizable:</strong> All columns</li>
+                                    <li><strong>Sortable:</strong> All columns</li>
+                                    <li><strong>Filterable:</strong> All columns</li>
+                                    <li><strong>Width Constraints:</strong> Min/max on Age</li>
+                                    <li><strong>Validation:</strong> Type-based validation</li>
+                                </ul>
+                            </div>
+                        </div>
+                        
+                        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px', marginBottom: '20px' }}>
+                            <div>
+                                <h4 style={{ color: '#d73a49', marginBottom: '10px' }}>🎯 Event Handlers</h4>
+                                <ul style={{ fontSize: '13px', lineHeight: '1.6' }}>
+                                    <li><strong>onCellClick:</strong> Single cell selection</li>
+                                    <li><strong>onCellDoubleClick:</strong> Edit activation</li>
+                                    <li><strong>onCellChange:</strong> Value updates</li>
+                                    <li><strong>onSelectionChange:</strong> Range updates</li>
+                                    <li><strong>onColumnResize:</strong> Width changes</li>
+                                    <li><strong>onSort:</strong> Column sorting</li>
+                                    <li><strong>onFilter:</strong> Data filtering</li>
+                                    <li><strong>onKeyDown:</strong> Keyboard events</li>
+                                </ul>
+                            </div>
+                            
+                            <div>
+                                <h4 style={{ color: '#fd7e14', marginBottom: '10px' }}>📋 Clipboard Operations</h4>
+                                <ul style={{ fontSize: '13px', lineHeight: '1.6' }}>
+                                    <li><strong>Ctrl+C:</strong> Copy selection</li>
+                                    <li><strong>Ctrl+V:</strong> Paste data</li>
+                                    <li><strong>Ctrl+X:</strong> Cut selection</li>
+                                    <li><strong>Format:</strong> TSV (Tab-separated)</li>
+                                    <li><strong>Validation:</strong> Type checking on paste</li>
+                                    <li><strong>Multi-cell:</strong> Range operations</li>
+                                    <li><strong>Visual Feedback:</strong> Status messages</li>
+                                </ul>
+                            </div>
+                        </div>
+                        
+                        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px', marginBottom: '20px' }}>
+                            <div>
+                                <h4 style={{ color: '#28a745', marginBottom: '10px' }}>💾 Data Persistence</h4>
+                                <ul style={{ fontSize: '13px', lineHeight: '1.6' }}>
+                                    <li><strong>Auto-Save:</strong> Changes saved to localStorage</li>
+                                    <li><strong>Page Refresh:</strong> Data persists across sessions</li>
+                                    <li><strong>Type Parsing:</strong> Numbers and booleans handled</li>
+                                    <li><strong>Reset Function:</strong> Restore original values</li>
+                                    <li><strong>Error Handling:</strong> Graceful localStorage failures</li>
+                                    <li><strong>Real-time Updates:</strong> Immediate data reflection</li>
+                                </ul>
+                            </div>
+                            
+                            <div>
+                                <h4 style={{ color: '#6f42c1', marginBottom: '10px' }}>🎯 Interactive Features</h4>
+                                <ul style={{ fontSize: '13px', lineHeight: '1.6' }}>
+                                    <li><strong>Live Editing:</strong> Double-click any cell</li>
+                                    <li><strong>Smart Sorting:</strong> Click column headers</li>
+                                    <li><strong>Dynamic Filtering:</strong> Search within columns</li>
+                                    <li><strong>Visual Feedback:</strong> Real-time status updates</li>
+                                    <li><strong>Data Validation:</strong> Type-aware input parsing</li>
+                                    <li><strong>Undo Safety:</strong> Reset button with confirmation</li>
+                                    <li><strong>Excel-like Footer:</strong> Shows aggregations & stats</li>
+                                    <li><strong>Cell Reference:</strong> R1C1 position indicator</li>
+                                </ul>
+                            </div>
+                        </div>
+                        
+                        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px', marginBottom: '20px' }}>
+                            <div>
+                                <h4 style={{ color: '#d73a49', marginBottom: '10px' }}>📄 Excel-like Footer</h4>
+                                <ul style={{ fontSize: '13px', lineHeight: '1.6' }}>
+                                    <li><strong>Row Count:</strong> Total number of rows</li>
+                                    <li><strong>Selection Info:</strong> Number of selected cells</li>
+                                    <li><strong>Sum:</strong> Total of numeric values in selection</li>
+                                    <li><strong>Average:</strong> Mean of numeric values</li>
+                                    <li><strong>Count:</strong> Non-empty cells in selection</li>
+                                    <li><strong>Cell Reference:</strong> Current position (R1C1 format)</li>
+                                    <li><strong>Smart Parsing:</strong> Handles currency, ages, numbers</li>
+                                </ul>
+                            </div>
+                            
+                            <div>
+                                <h4 style={{ color: '#fd7e14', marginBottom: '10px' }}>📊 Aggregation Examples</h4>
+                                <ul style={{ fontSize: '13px', lineHeight: '1.6' }}>
+                                    <li><strong>Age Column:</strong> Select ages to see sum/average</li>
+                                    <li><strong>Salary Column:</strong> Automatically parses "$75,000"</li>
+                                    <li><strong>Mixed Selection:</strong> Only calculates numeric cells</li>
+                                    <li><strong>Text Selection:</strong> Shows count of non-empty cells</li>
+                                    <li><strong>Multi-column:</strong> Aggregates across different types</li>
+                                    <li><strong>Real-time:</strong> Updates instantly with selection</li>
+                                </ul>
+                            </div>
+                        </div>
+                        
+                        <div style={{ 
+                            marginTop: '20px', 
+                            padding: '15px', 
+                            backgroundColor: '#e8f4f8', 
+                            borderRadius: '6px',
+                            border: '1px solid #0969da'
+                        }}>
+                            <h4 style={{ margin: '0 0 10px 0', color: '#0969da' }}>🚀 Interactive Demo - Try These!</h4>
+                            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '15px' }}>
+                                <div>
+                                    <p style={{ margin: '0 0 8px 0', fontSize: '14px', color: '#0969da' }}>
+                                        <strong>🖱️ Mouse:</strong> Click cells, Shift+Click for ranges, Double-click to edit
+                                    </p>
+                                    <p style={{ margin: '0 0 8px 0', fontSize: '14px', color: '#0969da' }}>
+                                        <strong>⌨️ Keyboard:</strong> Arrow keys, Ctrl+Arrow for jumps, Tab/Shift+Tab
+                                    </p>
+                                </div>
+                                <div>
+                                    <p style={{ margin: '0 0 8px 0', fontSize: '14px', color: '#0969da' }}>
+                                        <strong>📋 Clipboard:</strong> Select range → Ctrl+C → Select target → Ctrl+V
+                                    </p>
+                                    <p style={{ margin: '0', fontSize: '14px', color: '#0969da' }}>
+                                        <strong>✏️ Editing:</strong> Double-click or F2, Enter to commit, Escape to cancel
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        ReactDOM.render(<App />, document.getElementById('root'));
+    </script>
+</body>
+</html>

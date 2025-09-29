@@ -118,13 +118,20 @@ export interface CellEditorProps {
 export interface GridEventHandlers {
   onCellClick?: (position: GridPosition, event: MouseEvent) => void;
   onCellDoubleClick?: (position: GridPosition, event: MouseEvent) => void;
-  onCellChange?: (position: GridPosition, newValue: CellValue, oldValue: CellValue) => void;
+  onCellChange?: (
+    position: GridPosition,
+    newValue: CellValue,
+    oldValue: CellValue
+  ) => void;
   onSelectionChange?: (selection: GridSelection | null) => void;
   onColumnResize?: (columnId: string, newWidth: number) => void;
   onRowResize?: (rowIndex: number, newHeight: number) => void;
   onSort?: (columnId: string, direction: 'asc' | 'desc' | null) => void;
   onFilter?: (columnId: string, filterValue: string) => void;
   onKeyDown?: (event: KeyboardEvent, position: GridPosition) => void;
+  onCopy?: (selection: GridSelection) => void;
+  onPaste?: (selection: GridSelection, success: boolean) => void;
+  onCut?: (selection: GridSelection) => void;
 }
 
 // Configuration types
@@ -176,16 +183,33 @@ export interface GridProps {
 // Context types
 export interface GridContextValue {
   data: GridData;
+  filteredData: GridData;
   columns: GridColumn[];
   selection: GridSelection | null;
   editingCell: GridPosition | null;
+  copiedSelection: GridSelection | null;
+  currentPosition: GridPosition | null;
+  sortState: SortState[];
+  filterState: FilterState;
   theme: GridTheme;
   config: GridConfig;
   setData: (data: GridData) => void;
   setSelection: (selection: GridSelection | null) => void;
   setEditingCell: (position: GridPosition | null) => void;
+  setCopiedSelection: (selection: GridSelection | null) => void;
+  setCurrentPosition: (position: GridPosition | null) => void;
+  setSortState: (sortState: SortState[]) => void;
+  setFilterState: (filterState: FilterState) => void;
+  addSort: (columnId: string, direction: 'asc' | 'desc') => void;
+  removeSort: (columnId: string) => void;
+  clearSort: () => void;
+  addFilter: (condition: FilterCondition) => void;
+  removeFilter: (columnId: string) => void;
+  clearFilters: () => void;
   updateCell: (position: GridPosition, updates: Partial<GridCell>) => void;
   updateColumn: (columnId: string, updates: Partial<GridColumn>) => void;
+  copySelection: () => Promise<any>;
+  pasteToSelection: (targetSelection?: GridSelection) => Promise<boolean>;
 }
 
 // Virtualization types
@@ -213,10 +237,100 @@ export interface FormulaContext {
 export interface SortState {
   columnId: string;
   direction: 'asc' | 'desc';
+  priority?: number; // For multi-column sorting
+}
+
+export type FilterOperator =
+  | 'equals'
+  | 'notEquals'
+  | 'contains'
+  | 'notContains'
+  | 'startsWith'
+  | 'endsWith'
+  | 'greaterThan'
+  | 'greaterThanOrEqual'
+  | 'lessThan'
+  | 'lessThanOrEqual'
+  | 'isEmpty'
+  | 'isNotEmpty'
+  | 'between'
+  | 'in'
+  | 'notIn';
+
+export interface FilterCondition {
+  columnId: string;
+  operator: FilterOperator;
+  value: CellValue;
+  value2?: CellValue; // For 'between' operator
+  values?: CellValue[]; // For 'in' and 'notIn' operators
 }
 
 export interface FilterState {
-  columnId: string;
-  value: string;
-  operator: 'equals' | 'contains' | 'startsWith' | 'endsWith' | 'greaterThan' | 'lessThan';
+  conditions: FilterCondition[];
+  logicalOperator: 'AND' | 'OR';
+}
+
+export interface FilterPreset {
+  id: string;
+  name: string;
+  filters: FilterState;
+}
+
+// Filter component types
+export interface FilterComponentProps {
+  column: GridColumn;
+  value?: CellValue;
+  operator?: FilterOperator;
+  onChange: (
+    operator: FilterOperator,
+    value: CellValue,
+    value2?: CellValue
+  ) => void;
+  onClear: () => void;
+  onApply: () => void;
+}
+
+export interface SortComponentProps {
+  column: GridColumn;
+  sortState?: SortState | undefined;
+  multiSort: boolean;
+  onSort: (direction: 'asc' | 'desc' | null) => void;
+  onClearAll?: (() => void) | undefined;
+}
+
+// Data processing types
+export interface DataProcessor {
+  sort: (
+    data: GridData,
+    sortStates: SortState[],
+    columns: GridColumn[]
+  ) => GridData;
+  filter: (
+    data: GridData,
+    filterState: FilterState,
+    columns: GridColumn[]
+  ) => GridData;
+  getFilteredIndices: (
+    data: GridData,
+    filterState: FilterState,
+    columns: GridColumn[]
+  ) => number[];
+  getVisibleRowCount: (
+    data: GridData,
+    filterState: FilterState,
+    columns: GridColumn[]
+  ) => number;
+}
+
+// Advanced filter types
+export interface FilterGroup {
+  id: string;
+  conditions: FilterCondition[];
+  logicalOperator: 'AND' | 'OR';
+  groups?: FilterGroup[]; // Nested groups
+}
+
+export interface AdvancedFilterState {
+  rootGroup: FilterGroup;
+  presets?: FilterPreset[];
 }

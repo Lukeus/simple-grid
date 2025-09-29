@@ -28,7 +28,7 @@ export function Grid({
     if (data.length > 0 && 'cells' in data[0]) {
       return data as GridData;
     }
-    
+
     // Convert from simple object array to grid format
     return createGridData(data as Record<string, any>[], columns);
   }, [data, columns]);

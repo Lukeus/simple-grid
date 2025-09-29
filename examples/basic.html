@@ -153,55 +153,246 @@
         };
 
         const App = () => {
+            const [selectedCells, setSelectedCells] = React.useState(null);
+            const [editingStatus, setEditingStatus] = React.useState('');
+            const [clipboardStatus, setClipboardStatus] = React.useState('');
+            
             const columns = [
-                { id: 'name', title: 'Name', width: 200 },
-                { id: 'age', title: 'Age', width: 100 },
-                { id: 'email', title: 'Email', width: 250 },
-                { id: 'department', title: 'Department', width: 150 },
-                { id: 'salary', title: 'Salary', width: 120 },
+                { 
+                    id: 'name', 
+                    title: 'Name', 
+                    width: 200,
+                    type: 'text',
+                    sortable: true
+                },
+                { 
+                    id: 'age', 
+                    title: 'Age', 
+                    width: 100,
+                    type: 'number',
+                    sortable: true
+                },
+                { 
+                    id: 'email', 
+                    title: 'Email', 
+                    width: 250,
+                    type: 'text',
+                    sortable: true
+                },
+                { 
+                    id: 'department', 
+                    title: 'Department', 
+                    width: 150,
+                    type: 'text',
+                    sortable: true
+                },
+                { 
+                    id: 'salary', 
+                    title: 'Salary', 
+                    width: 120,
+                    type: 'text'
+                },
+                { 
+                    id: 'active', 
+                    title: 'Active', 
+                    width: 80,
+                    type: 'boolean'
+                },
             ];
 
-            const data = [
-                { name: 'John Doe', age: 30, email: 'john.doe@example.com', department: 'Engineering', salary: '$75,000' },
-                { name: 'Jane Smith', age: 25, email: 'jane.smith@example.com', department: 'Design', salary: '$65,000' },
-                { name: 'Bob Johnson', age: 35, email: 'bob.johnson@example.com', department: 'Sales', salary: '$55,000' },
-                { name: 'Alice Brown', age: 28, email: 'alice.brown@example.com', department: 'Marketing', salary: '$60,000' },
-                { name: 'Charlie Davis', age: 42, email: 'charlie.davis@example.com', department: 'HR', salary: '$70,000' },
-                { name: 'Diana Wilson', age: 33, email: 'diana.wilson@example.com', department: 'Engineering', salary: '$80,000' },
-                { name: 'Eve Miller', age: 29, email: 'eve.miller@example.com', department: 'Design', salary: '$67,000' },
-                { name: 'Frank Garcia', age: 38, email: 'frank.garcia@example.com', department: 'Sales', salary: '$58,000' },
-            ];
+            const [data, setData] = React.useState([
+                { name: 'John Doe', age: 30, email: 'john.doe@example.com', department: 'Engineering', salary: '$75,000', active: true },
+                { name: 'Jane Smith', age: 25, email: 'jane.smith@example.com', department: 'Design', salary: '$65,000', active: true },
+                { name: 'Bob Johnson', age: 35, email: 'bob.johnson@example.com', department: 'Sales', salary: '$55,000', active: false },
+                { name: 'Alice Brown', age: 28, email: 'alice.brown@example.com', department: 'Marketing', salary: '$60,000', active: true },
+                { name: 'Charlie Davis', age: 42, email: 'charlie.davis@example.com', department: 'HR', salary: '$70,000', active: true },
+                { name: 'Diana Wilson', age: 33, email: 'diana.wilson@example.com', department: 'Engineering', salary: '$80,000', active: true },
+                { name: 'Eve Miller', age: 29, email: 'eve.miller@example.com', department: 'Design', salary: '$67,000', active: false },
+                { name: 'Frank Garcia', age: 38, email: 'frank.garcia@example.com', department: 'Sales', salary: '$58,000', active: true },
+                { name: 'Grace Lee', age: 31, email: 'grace.lee@example.com', department: 'Engineering', salary: '$78,000', active: true },
+                { name: 'Henry Zhang', age: 27, email: 'henry.zhang@example.com', department: 'Design', salary: '$63,000', active: true },
+            ]);
+
+            const handleCellChange = (position, newValue, oldValue) => {
+                setEditingStatus(`Cell (${position.row}, ${position.column}) changed from '${oldValue}' to '${newValue}'`);
+                
+                // Update data state (in real app this would be handled by the Grid component)
+                const newData = [...data];
+                const columnId = columns[position.column].id;
+                newData[position.row][columnId] = newValue;
+                setData(newData);
+                
+                // Clear status after 3 seconds
+                setTimeout(() => setEditingStatus(''), 3000);
+            };
+
+            const handleSelectionChange = (selection) => {
+                setSelectedCells(selection);
+            };
+
+            const handleCopy = (selection) => {
+                const rowCount = Math.abs(selection.endRow - selection.startRow) + 1;
+                const colCount = Math.abs(selection.endColumn - selection.startColumn) + 1;
+                setClipboardStatus(`Copied ${rowCount}×${colCount} cells to clipboard`);
+                setTimeout(() => setClipboardStatus(''), 3000);
+            };
+
+            const handlePaste = (selection, success) => {
+                if (success) {
+                    const rowCount = Math.abs(selection.endRow - selection.startRow) + 1;
+                    const colCount = Math.abs(selection.endColumn - selection.startColumn) + 1;
+                    setClipboardStatus(`Pasted data to ${rowCount}×${colCount} cells`);
+                } else {
+                    setClipboardStatus('Paste operation failed');
+                }
+                setTimeout(() => setClipboardStatus(''), 3000);
+            };
+
+            const handleCut = (selection) => {
+                const rowCount = Math.abs(selection.endRow - selection.startRow) + 1;
+                const colCount = Math.abs(selection.endColumn - selection.startColumn) + 1;
+                setClipboardStatus(`Cut ${rowCount}×${colCount} cells to clipboard`);
+                setTimeout(() => setClipboardStatus(''), 3000);
+            };
+
+            const getSelectionInfo = () => {
+                if (!selectedCells) return 'No selection';
+                
+                const { startRow, startColumn, endRow, endColumn } = selectedCells;
+                const rowCount = Math.abs(endRow - startRow) + 1;
+                const colCount = Math.abs(endColumn - startColumn) + 1;
+                
+                if (rowCount === 1 && colCount === 1) {
+                    return `Selected: Cell (${startRow}, ${startColumn})`;
+                }
+                
+                return `Selected: ${rowCount}×${colCount} range from (${Math.min(startRow, endRow)}, ${Math.min(startColumn, endColumn)}) to (${Math.max(startRow, endRow)}, ${Math.max(startColumn, endColumn)})`;
+            };
 
             return (
                 <div>
-                    <p>Click on any cell to select it. This is a basic demonstration of the Simple Grid component.</p>
+                    <div style={{ marginBottom: '15px', padding: '10px', backgroundColor: '#f8f9fa', borderRadius: '6px' }}>
+                        <h4 style={{ margin: '0 0 10px 0' }}>Selection & Editing Demo</h4>
+                        <p style={{ margin: '5px 0', fontSize: '14px' }}>
+                            <strong>Selection:</strong> {getSelectionInfo()}
+                        </p>
+                        {editingStatus && (
+                            <p style={{ margin: '5px 0', fontSize: '14px', color: '#28a745' }}>
+                                <strong>Last Edit:</strong> {editingStatus}
+                            </p>
+                        )}
+                        {clipboardStatus && (
+                            <p style={{ margin: '5px 0', fontSize: '14px', color: '#0969da' }}>
+                                <strong>Clipboard:</strong> {clipboardStatus}
+                            </p>
+                        )}
+                    </div>
+                    
                     <div className="grid-container">
                         <Grid
                             data={data}
                             columns={columns}
                             width="100%"
                             height={400}
+                            config={{
+                                selection: { mode: 'range', showBorder: true },
+                                editing: { enabled: true, mode: 'doubleClick' },
+                                keyboard: { navigation: true, editing: true }
+                            }}
+                            eventHandlers={{
+                                onCellChange: handleCellChange,
+                                onSelectionChange: handleSelectionChange,
+                                onCopy: handleCopy,
+                                onPaste: handlePaste,
+                                onCut: handleCut
+                            }}
                         />
                     </div>
+                    
                     <div style={{ marginTop: '20px' }}>
-                        <h3>Features Demonstrated:</h3>
-                        <ul>
-                            <li>✅ Basic grid layout with headers and data rows</li>
-                            <li>✅ Cell selection</li>
-                            <li>✅ Fixed column widths</li>
-                            <li>✅ Responsive design</li>
-                            <li>✅ Clean, professional styling</li>
-                        </ul>
-                        <h3>Coming Soon:</h3>
-                        <ul>
-                            <li>🔄 Cell editing</li>
-                            <li>🔄 Column sorting</li>
-                            <li>🔄 Row filtering</li>
-                            <li>🔄 Column resizing</li>
-                            <li>🔄 Virtual scrolling</li>
-                            <li>🔄 Keyboard navigation</li>
-                            <li>🔄 Formula support</li>
-                        </ul>
+                        <div style={{ display: 'flex', gap: '30px', marginBottom: '20px' }}>
+                            <div>
+                                <h4>Mouse Controls:</h4>
+                                <ul style={{ fontSize: '14px', margin: 0 }}>
+                                    <li><strong>Click:</strong> Select single cell</li>
+                                    <li><strong>Drag:</strong> Select range of cells</li>
+                                    <li><strong>Shift + Click:</strong> Extend selection</li>
+                                    <li><strong>Double-click:</strong> Start editing cell</li>
+                                </ul>
+                            </div>
+                            <div>
+                                <h4>Excel-like Navigation:</h4>
+                                <ul style={{ fontSize: '14px', margin: 0 }}>
+                                    <li><strong>Arrow keys:</strong> Navigate cells</li>
+                                    <li><strong>Ctrl + Arrow:</strong> Jump to data boundaries</li>
+                                    <li><strong>Shift + Arrow:</strong> Extend selection</li>
+                                    <li><strong>Ctrl+Shift+Arrow:</strong> Extend to boundaries</li>
+                                    <li><strong>Home/End:</strong> Row start/end</li>
+                                    <li><strong>Ctrl+Home/End:</strong> Grid start/end</li>
+                                    <li><strong>Page Up/Down:</strong> Jump 10 rows</li>
+                                </ul>
+                            </div>
+                            <div>
+                                <h4>Editing & Actions:</h4>
+                                <ul style={{ fontSize: '14px', margin: 0 }}>
+                                    <li><strong>Enter/F2:</strong> Start editing</li>
+                                    <li><strong>Type character:</strong> Direct edit</li>
+                                    <li><strong>Escape:</strong> Cancel editing</li>
+                                    <li><strong>Tab/Shift+Tab:</strong> Smart navigation</li>
+                                    <li><strong>Delete/Backspace:</strong> Clear content</li>
+                                    <li><strong>Ctrl+A:</strong> Select all</li>
+                                </ul>
+                            </div>
+                            <div>
+                                <h4>Clipboard Operations:</h4>
+                                <ul style={{ fontSize: '14px', margin: 0 }}>
+                                    <li><strong>Ctrl+C:</strong> Copy selection</li>
+                                    <li><strong>Ctrl+V:</strong> Paste to selection</li>
+                                    <li><strong>Ctrl+X:</strong> Cut selection</li>
+                                    <li><strong>Formats:</strong> Excel-compatible (TSV)</li>
+                                    <li><strong>Cross-app:</strong> Works with Excel, Sheets</li>
+                                </ul>
+                            </div>
+                        </div>
+                        
+                        <h3>✅ Implemented Features:</h3>
+                        <div style={{ display: 'flex', gap: '30px' }}>
+                            <ul style={{ fontSize: '14px' }}>
+                                <li>Multi-cell selection (drag & shift-click)</li>
+                                <li>Cell editing with validation</li>
+                                <li>Different input types (text, number, boolean)</li>
+                                <li><strong>✨ Excel-like keyboard navigation</strong></li>
+                                <li><strong>🏹️ Smart boundary jumping (Ctrl+Arrow)</strong></li>
+                                <li><strong>🎯 Data-aware navigation patterns</strong></li>
+                                <li><strong>📋 Copy/Paste/Cut operations</strong></li>
+                                <li><strong>🔄 Excel-compatible clipboard formats</strong></li>
+                            </ul>
+                            <ul style={{ fontSize: '14px' }}>
+                                <li>Visual selection feedback</li>
+                                <li><strong>✨ Animated copy indication</strong></li>
+                                <li>Error indicators</li>
+                                <li>Professional styling</li>
+                                <li>Event handling</li>
+                                <li>Accessible design</li>
+                                <li><strong>📱 Cross-application compatibility</strong></li>
+                            </ul>
+                        </div>
+                        
+                        <div style={{ 
+                            marginTop: '20px', 
+                            padding: '15px', 
+                            backgroundColor: '#e8f4f8', 
+                            borderRadius: '6px',
+                            border: '1px solid #0969da'
+                        }}>
+                            <h4 style={{ margin: '0 0 10px 0', color: '#0969da' }}>🚀 Try Excel-like Features!</h4>
+                            <p style={{ margin: '0 0 8px 0', fontSize: '14px', color: '#0969da' }}>
+                                <strong>Copy & Paste:</strong> Select cells and press <strong>Ctrl+C</strong> to copy, then <strong>Ctrl+V</strong> to paste. Works with Excel/Sheets!
+                            </p>
+                            <p style={{ margin: '0', fontSize: '14px', color: '#0969da' }}>
+                                <strong>Smart Navigation:</strong> Use <strong>Ctrl+Arrow keys</strong> to jump to data boundaries, just like Excel!
+                            </p>
+                        </div>
                     </div>
                 </div>
             );

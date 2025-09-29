@@ -12,8 +12,9 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  transition: background-color $grid-transition-duration $grid-transition-timing,
-              border-color $grid-transition-duration $grid-transition-timing;
+  transition:
+    background-color $grid-transition-duration $grid-transition-timing,
+    border-color $grid-transition-duration $grid-transition-timing;
 }
 
 // Focus styles mixin
@@ -64,11 +65,11 @@
   height: 100%;
   cursor: col-resize;
   z-index: $grid-z-resize;
-  
+
   &:hover {
     background-color: $grid-selected-border;
   }
-  
+
   &:active {
     background-color: darken($grid-selected-border, 10%);
   }
@@ -80,20 +81,20 @@
     width: 8px;
     height: 8px;
   }
-  
+
   &::-webkit-scrollbar-track {
     background: $grid-background;
   }
-  
+
   &::-webkit-scrollbar-thumb {
     background: rgba($grid-border-color, 0.5);
     border-radius: 4px;
-    
+
     &:hover {
       background: rgba($grid-border-color, 0.7);
     }
   }
-  
+
   &::-webkit-scrollbar-corner {
     background: $grid-background;
   }

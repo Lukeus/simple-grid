@@ -12,7 +12,7 @@
   color: inherit;
   resize: none;
   box-sizing: border-box;
-  
+
   &:focus {
     @include focus-styles;
   }
@@ -36,7 +36,7 @@
 // Boolean editor (dropdown/select)
 .simple-grid__cell-editor--boolean {
   cursor: pointer;
-  
+
   option {
     padding: 4px;
   }
@@ -46,7 +46,7 @@
 .simple-grid__cell-editor--formula {
   font-family: 'Monaco', 'Menlo', 'Consolas', monospace;
   font-size: 12px;
-  
+
   &:focus {
     background-color: rgba($grid-selected-border, 0.05);
   }
@@ -82,15 +82,15 @@
   padding: 8px 12px;
   cursor: pointer;
   border-bottom: 1px solid rgba($grid-border-color, 0.5);
-  
+
   &:hover {
     background-color: $grid-hover-background;
   }
-  
+
   &:last-child {
     border-bottom: none;
   }
-  
+
   &--selected {
     background-color: $grid-selected-background;
     color: $grid-selected-border;

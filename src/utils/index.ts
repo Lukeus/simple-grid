@@ -9,7 +9,7 @@ export function createGridData(
 ): GridData {
   return rawData.map((item, index) => {
     const cells: Record<string, GridCell> = {};
-    
+
     columns.forEach(column => {
       const value = item[column.id];
       cells[column.id] = {
@@ -104,13 +104,20 @@ export function validateCellValue(
       }
       break;
     case 'boolean':
-      if (typeof value !== 'boolean' && 
-          !['true', 'false', '1', '0', 'yes', 'no'].includes(String(value).toLowerCase())) {
+      if (
+        typeof value !== 'boolean' &&
+        !['true', 'false', '1', '0', 'yes', 'no'].includes(
+          String(value).toLowerCase()
+        )
+      ) {
         return 'Invalid boolean value';
       }
       break;
     case 'date':
-      if (!(value && typeof value === 'object' && 'getTime' in value) && isNaN(Date.parse(String(value)))) {
+      if (
+        !(value && typeof value === 'object' && 'getTime' in value) &&
+        isNaN(Date.parse(String(value)))
+      ) {
         return 'Invalid date';
       }
       break;
@@ -141,7 +148,8 @@ export function convertCellValue(
       return ['true', '1', 'yes'].includes(str);
     }
     case 'date': {
-      if (value && typeof value === 'object' && 'getTime' in value) return value;
+      if (value && typeof value === 'object' && 'getTime' in value)
+        return value;
       const date = new Date(String(value));
       return isNaN(date.getTime()) ? value : String(date.toLocaleDateString());
     }
@@ -153,7 +161,10 @@ export function convertCellValue(
 /**
  * Gets the display position of a column
  */
-export function getColumnPosition(columnId: string, columns: GridColumn[]): number {
+export function getColumnPosition(
+  columnId: string,
+  columns: GridColumn[]
+): number {
   return columns.findIndex(col => col.id === columnId);
 }
 
@@ -207,20 +218,25 @@ export function throttle<T extends (...args: any[]) => any>(
  */
 export function deepMerge<T>(target: T, source: Partial<T>): T {
   const result = { ...target };
-  
+
   Object.keys(source).forEach(key => {
     const sourceValue = source[key as keyof T];
     const targetValue = result[key as keyof T];
-    
-    if (sourceValue && typeof sourceValue === 'object' && 
-        targetValue && typeof targetValue === 'object' &&
-        !Array.isArray(sourceValue) && !Array.isArray(targetValue)) {
+
+    if (
+      sourceValue &&
+      typeof sourceValue === 'object' &&
+      targetValue &&
+      typeof targetValue === 'object' &&
+      !Array.isArray(sourceValue) &&
+      !Array.isArray(targetValue)
+    ) {
       result[key as keyof T] = deepMerge(targetValue, sourceValue as any);
     } else if (sourceValue !== undefined) {
       (result as any)[key] = sourceValue;
     }
   });
-  
+
   return result;
 }
 
@@ -244,31 +260,42 @@ export function isEmpty(value: CellValue): boolean {
 export function getCellReference(row: number, column: number): string {
   let columnName = '';
   let columnIndex = column;
-  
+
   while (columnIndex >= 0) {
     columnName = String.fromCharCode(65 + (columnIndex % 26)) + columnName;
     columnIndex = Math.floor(columnIndex / 26) - 1;
   }
-  
+
   return `${columnName}${row + 1}`;
 }
 
 /**
  * Parses Excel-style cell reference to row/column indices
  */
-export function parseCellReference(reference: string): { row: number; column: number } | null {
+export function parseCellReference(
+  reference: string
+): { row: number; column: number } | null {
   const match = reference.match(/^([A-Z]+)(\d+)$/);
   if (!match) return null;
-  
+
   const [, columnName, rowString] = match;
-  
+
   let column = 0;
   for (let i = 0; i < columnName.length; i++) {
     column = column * 26 + (columnName.charCodeAt(i) - 64);
   }
   column -= 1;
-  
+
   const row = parseInt(rowString, 10) - 1;
-  
+
   return { row, column };
 }
+
+// Re-export clipboard utilities
+export * from './clipboard';
+
+// Re-export data processing utilities
+export * from './dataProcessor';
+
+// Re-export data generation utilities
+export * from './dataGenerator';
